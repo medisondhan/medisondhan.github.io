@@ -11,7 +11,7 @@
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap"><nav class="nav"><div class="brand">মেডিসন্ধান <small>MEDISONDHAN · HEALTH INFORMATION</small></div><span class="badge">DEVELOPMENT PREVIEW · PUBLIC RELEASE নয়</span></nav><section class="hero"><h1>সঠিক স্বাস্থ্যতথ্য<br><span>এক জায়গায়</span></h1><p>বাংলাদেশে হাসপাতাল, চিকিৎসক, ডায়াগনস্টিক পরীক্ষা ও ওষুধের তথ্য সহজে খুঁজুন। বাংলা, English অথবা Banglish—আপনার সুবিধামতো লিখুন।</p></section></div></header>
+<header class="top"><div class="wrap"><nav class="nav"><div class="brand">মেডিসন্ধান <small>MEDISONDHAN · HEALTH INFORMATION</small></div><span class="badge">প্রাথমিক সংস্করণ</span></nav><section class="hero"><h1>স্বাস্থ্যসেবার সকল তথ্য,<br><span>এখন একই প্লাটফর্মে</span></h1><p>বাংলাদেশে হাসপাতাল, চিকিৎসক, ডায়াগনস্টিক পরীক্ষা ও ওষুধের তথ্য সহজে খুঁজুন। বাংলা, English অথবা Banglish—আপনার সুবিধামতো লিখুন।</p></section></div></header>
 <main class="wrap">
 <section class="panel" aria-labelledby="searchTitle"><h2 id="searchTitle">আপনার প্রয়োজনীয় তথ্য খুঁজুন</h2><p class="muted">ক্যাটাগরি বেছে নিয়ে নাম, বিশেষত্ব, পরীক্ষা বা ওষুধ লিখুন। কেবল যাচাইকৃত রেকর্ডই ফলাফলে দেখানো হয়।</p>
 <div class="tabs" role="group" aria-label="অনুসন্ধানের বিভাগ">
@@ -37,7 +37,7 @@
 </main>
 <footer class="foot">MediSondhan · © SJP TECHNOLOGIES</footer>
 <script>
-const API=location.origin;
+const API="https://sjp-website-api-dev.shahjalalpramanik-bpl.workers.dev";
 const form=document.getElementById("searchForm"),input=document.getElementById("query"),statusBox=document.getElementById("status"),resultsBox=document.getElementById("results");
 let selectedType="";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
