@@ -1,8 +1,9 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
-    android:viewportWidth="130"
-    android:viewportHeight="135">
+    android:viewportWidth="150"
+    android:viewportHeight="150">
+    <group android:translateX="10" android:translateY="5">
     <!-- Exact shield, medical cross, lens and stethoscope geometry from the website logo. -->
     <path android:fillColor="#35C5B0"
         android:strokeColor="#B9F4E7"
@@ -39,4 +40,5 @@
         android:strokeColor="#1677A4"
         android:strokeWidth="3"
         android:pathData="M72,128 A7,7 0,1 1,58 128 A7,7 0,1 1,72 128 Z"/>
+    </group>
 </vector>
