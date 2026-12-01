@@ -61,7 +61,8 @@
 <div class="category-grid">
 <button class="category-card doctor-card" type="button" data-type="doctor" data-placeholder="ডাক্তারের নাম বা বিশেষজ্ঞতা লিখুন"><span class="category-icon">🩺</span><strong>ডাক্তার খুঁজুন</strong><small>ডাক্তারের নাম, বিশেষজ্ঞতা বা বিভাগ</small><span class="card-action">ডাক্তার খুঁজুন →</span></button>
 <button class="category-card medicine-card" type="button" data-type="medicine" data-placeholder="ওষুধের নাম / জেনেরিক / ব্র্যান্ড লিখুন"><span class="category-icon">💊</span><strong>ওষুধ খুঁজুন</strong><small>ওষুধের নাম, জেনেরিক, ব্র্যান্ড বা কোম্পানি</small><span class="card-action">ওষুধ খুঁজুন →</span></button>
-<button class="category-card diagnostic-card" type="button" data-type="diagnostic_test" data-placeholder="ডায়াগনস্টিক/ পরীক্ষার নাম লিখুন"><span class="category-icon">🧪</span><strong>ডায়াগনস্টিক পরীক্ষা</strong><small>পরীক্ষার নাম ও প্রয়োজনীয় তথ্য</small><span class="card-action">পরীক্ষা খুঁজুন →</span></button>
+<button class="category-card diagnostic-card" type="button" data-type="facility" data-facility-type="diagnostic_center" data-placeholder="ডায়াগনস্টিক সেন্টারের নাম বা এলাকা লিখুন"><span class="category-icon">🏥</span><strong>ডায়াগনস্টিক সেন্টার</strong><small>সেন্টারের নাম, ঠিকানা ও সেবা</small><span class="card-action">সেন্টার খুঁজুন →</span></button>
+<button class="category-card diagnostic-card" type="button" data-type="diagnostic_test" data-placeholder="টেস্টের নাম লিখুন"><span class="category-icon">🧪</span><strong>টেস্ট খুঁজুন</strong><small>পরীক্ষার নাম, কারণ ও প্রস্তুতি</small><span class="card-action">টেস্ট খুঁজুন →</span></button>
 <button class="category-card facility-card" type="button" data-type="facility" data-placeholder="হাসপাতাল বা প্রতিষ্ঠানের নাম লিখুন"><span class="category-icon">🏥</span><strong>হাসপাতাল ও প্রতিষ্ঠান</strong><small>হাসপাতাল, ক্লিনিক ও চিকিৎসাকেন্দ্র</small><span class="card-action">প্রতিষ্ঠান খুঁজুন →</span></button>
 </div>
 <div class="other-categories">
@@ -86,10 +87,10 @@
 <script>
 const API="https://sjp-website-api.shahjalalpramanik-bpl.workers.dev";
 const form=document.getElementById("searchForm"),input=document.getElementById("query"),statusBox=document.getElementById("status"),resultsBox=document.getElementById("results"),searchPanel=document.getElementById("searchPanel");
-let selectedType="";
+let selectedType="";let selectedFacilityType="";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const labels={doctor:"ডাক্তার খুঁজুন",facility:"হাসপাতাল ও প্রতিষ্ঠান",diagnostic_test:"ডায়াগনস্টিক পরীক্ষা",medicine:"ওষুধ খুঁজুন",health_article:"স্বাস্থ্যতথ্য",emergency_service:"জরুরি সেবা"};
-document.querySelectorAll("[data-type]").forEach(btn=>btn.addEventListener("click",()=>{selectedType=btn.dataset.type;searchPanel.hidden=false;document.getElementById("selectedTitle").textContent=labels[selectedType]||"অনুসন্ধান";document.getElementById("selectedHelp").textContent=btn.dataset.placeholder;input.placeholder=btn.dataset.placeholder;statusBox.textContent="এখন "+(labels[selectedType]||"এই বিভাগে")+" অনুসন্ধান করুন।";resultsBox.replaceChildren();input.value="";searchPanel.scrollIntoView({behavior:"smooth",block:"center"});input.focus()}));
+document.querySelectorAll("[data-type]").forEach(btn=>btn.addEventListener("click",()=>{selectedType=btn.dataset.type;selectedFacilityType=btn.dataset.facilityType||"";searchPanel.hidden=false;document.getElementById("selectedTitle").textContent=selectedFacilityType==="diagnostic_center"?"ডায়াগনস্টিক সেন্টার খুঁজুন":(labels[selectedType]||"অনুসন্ধান");document.getElementById("selectedHelp").textContent=btn.dataset.placeholder;input.placeholder=btn.dataset.placeholder;statusBox.textContent="এখন "+(labels[selectedType]||"এই বিভাগে")+" অনুসন্ধান করুন।";resultsBox.replaceChildren();input.value="";searchPanel.scrollIntoView({behavior:"smooth",block:"center"});input.focus()}));
 document.getElementById("closeSearch").addEventListener("click",()=>{searchPanel.hidden=true;resultsBox.replaceChildren()});
 function detailValue(label,value){return '<p><strong>'+esc(label)+' :</strong> '+(value!==null&&value!==undefined&&String(value).trim()?esc(value):'<span class="unavailable">তথ্য পাওয়া যায়নি</span>')+'</p>'}
 function renderDetails(item){
@@ -129,7 +130,7 @@ form.addEventListener("submit",async e=>{
  e.preventDefault();const q=input.value.trim();if(q.length<2)return;
  statusBox.textContent="অনুসন্ধান করা হচ্ছে…";resultsBox.replaceChildren();
  try{
-  const params=new URLSearchParams({q,limit:"20"});if(selectedType)params.set("type",selectedType);
+  const params=new URLSearchParams({q,limit:"20"});if(selectedType)params.set("type",selectedType);if(selectedFacilityType)params.set("facility_type",selectedFacilityType);
   const res=await fetch(API+"/health-platform/search?"+params);const data=await res.json();
   if(!res.ok||data.ok!==true)throw new Error((data.error||"অনুসন্ধান করা যায়নি")+" (HTTP "+res.status+")");
   if(!data.results?.length){statusBox.textContent="এই অনুসন্ধানে কোনো তথ্য পাওয়া যায়নি। বানান পরিবর্তন করে আবার চেষ্টা করুন।";return}
@@ -141,7 +142,7 @@ form.addEventListener("submit",async e=>{
    const title=item.display_bn||item.display_en||"ফলাফল";
    const cue=[summary.designation,summary.degrees,summary.generic,summary.strength,summary.dosage_form,summary.manufacturer,summary.category,location].filter(Boolean).slice(0,4).join(" · ");
    const expandable=["doctor","medicine","facility","diagnostic_test"].includes(item.entity_type);
-   card.innerHTML='<span class="tag">'+esc(labels[item.entity_type]||"তথ্য")+'</span><h3>'+(expandable?'<button type="button" class="result-name" aria-expanded="false">'+esc(title)+'</button>':esc(title))+'</h3><div class="en">'+esc(item.display_en||"")+'</div><div class="meta">'+(cue?'<div>'+esc(cue)+'</div>':"")+'</div>';
+   card.innerHTML='<span class="tag">'+esc(item.entity_type==="facility"&&selectedFacilityType==="diagnostic_center"?"ডায়াগনস্টিক সেন্টার":(labels[item.entity_type]||"তথ্য"))+'</span><h3>'+(expandable?'<button type="button" class="result-name" aria-expanded="false">'+esc(title)+'</button>':esc(title))+'</h3><div class="en">'+esc(item.display_en||"")+'</div><div class="meta">'+(cue?'<div>'+esc(cue)+'</div>':"")+'</div>';
    if(expandable){const nameButton=card.querySelector(".result-name");nameButton.addEventListener("click",()=>{const existing=card.querySelector(".detail-panel");if(existing){existing.remove();nameButton.setAttribute("aria-expanded","false")}else{nameButton.insertAdjacentHTML("afterend",renderDetails(item));nameButton.setAttribute("aria-expanded","true")}})}
    resultsBox.append(card);
   } }catch(err){statusBox.textContent=err instanceof TypeError?"সংযোগ/CORS সমস্যা: "+err.message:"সার্ভার ত্রুটি: "+err.message;console.error("MediSondhan search failure:",err)}
