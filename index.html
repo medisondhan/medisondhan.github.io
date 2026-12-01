@@ -106,13 +106,14 @@ function renderDetails(item){
  }else if(item.entity_type==="medicine"){
   parts.push(value("জেনেরিক",d.generic?.bn||d.generic?.en),value("সাধারণ তথ্য",d.information_bn),value("সতর্কতা",d.warnings_bn));
   const brands=Array.isArray(d.brands)?d.brands:[];
-  const brandHtml=brands.length?brands.map(b=>'<details><summary>'+esc(b.brand_name_bn||b.brand_name_en||"ব্র্যান্ড")+' · '+esc(b.strength||"শক্তি উল্লেখ নেই")+'</summary>'+value("ইংরেজি নাম",b.brand_name_en)+value("প্রস্তুতকারক",b.manufacturer_name_bn||b.manufacturer_name_en)+value("প্রস্তুত রূপ",b.dosage_form)+value("মূল্য",b.price_amount==null?null:(b.price_amount+" "+(b.currency||"BDT")))+value("প্রাপ্তবয়স্কদের মাত্রা",b.adult_dose_bn||b.adult_dose_en)+value("শিশুদের মাত্রা",b.child_dose_bn||b.child_dose_en)+value("ব্যবহার",b.indications_bn)+value("পার্শ্বপ্রতিক্রিয়া",b.side_effects_bn)+value("সতর্কতা",b.cautions_bn)+value("রেজিস্ট্রি যাচাই",b.registry_match_status==="matched"?"মিল পাওয়া গেছে":b.registry_match_status==="not_matched"?"মিল পাওয়া যায়নি": "এখনো যাচাই হয়নি")+'</details>').join(""):'<p class="unavailable">ব্র্যান্ডের বিস্তারিত তথ্য পাওয়া যায়নি।</p>';
+  const brandHtml=brands.length?brands.map(b=>'<details><summary>'+esc(b.brand_name_bn||b.brand_name_en||"ব্র্যান্ড")+' · '+esc(b.strength||"শক্তি উল্লেখ নেই")+'</summary>'+value("ইংরেজি নাম",b.brand_name_en)+value("প্রস্তুতকারক",b.manufacturer_name_bn||b.manufacturer_name_en)+value("প্রস্তুত রূপ",b.dosage_form)+value("মূল্য",b.price_amount==null?null:(b.price_amount+" "+(b.currency||"BDT")))+value("প্রাপ্তবয়স্কদের মাত্রা",b.adult_dose_bn||b.adult_dose_en)+value("শিশুদের মাত্রা",b.child_dose_bn||b.child_dose_en)+value("ব্যবহার",b.indications_bn)+value("পার্শ্বপ্রতিক্রিয়া",b.side_effects_bn)+value("সতর্কতা",b.cautions_bn)+value("নিবন্ধন নম্বর",b.registration_number)+value("রেজিস্ট্রি যাচাই",b.registry_match_status==="matched"?"মিল পাওয়া গেছে":b.registry_match_status==="not_matched"?"মিল পাওয়া যায়নি": "এখনো যাচাই হয়নি")+value("যাচাই নোট",b.registry_match_note_bn)+value("তথ্যসূত্র",b.price_source)+value("পণ্যের ধরন",b.product_category)+'</details>').join(""):'<p class="unavailable">ব্র্যান্ডের বিস্তারিত তথ্য পাওয়া যায়নি।</p>';
   parts.push(block("ব্র্যান্ডভিত্তিক বিস্তারিত",brandHtml));
  }else if(item.entity_type==="facility"){
   parts.push(value("পূর্ণ ঠিকানা",d.address?.bn||d.address?.en));
   const phones=Array.isArray(d.phones)?d.phones:[];
-  parts.push(value("যোগাযোগ",phones.length?phones.join(" · "):null));
-  const services=Array.isArray(d.services)?d.services.join(" · "):d.services;
+  const phoneText=phones.map(p=>typeof p==="string"?p:(p?.phone||p?.number||p?.label||"")).filter(Boolean).join(" · ");
+  parts.push(value("যোগাযোগ",phoneText||null));
+  const services=Array.isArray(d.services)?d.services.map(x=>typeof x==="string"?x:(x?.name_bn||x?.name_en||x?.name||"")).filter(Boolean).join(" · "):d.services;
   parts.push(value("সেবাসমূহ",services));
   parts.push(value("খোলার সময়",typeof d.opening_hours==="string"?d.opening_hours:d.opening_hours?JSON.stringify(d.opening_hours):null));
   const coord=d.coordinates;
@@ -120,7 +121,7 @@ function renderDetails(item){
   else if(d.address?.bn||d.address?.en){const mapUrl='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(d.address.bn||d.address.en);parts.push('<p><strong>অবস্থান:</strong> <a rel="noopener" target="_blank" href="'+mapUrl+'">ঠিকানা দিয়ে Maps-এ খুঁজুন</a></p>')}
   parts.push(value("ওয়েবসাইট",d.website));
  }else if(item.entity_type==="diagnostic_test"){
-  parts.push(value("পরীক্ষার বিবরণ",d.description?.bn||d.description?.en),value("কেন করা হয়",d.clinical_purpose_bn),value("নমুনা",d.sample_type_bn),value("পরীক্ষার প্রস্তুতি",d.preparation?.bn||d.preparation?.en),value("ফলাফল বোঝার প্রেক্ষাপট",d.result_context_bn),value("রেফারেন্স রেঞ্জ",d.reference_range_bn),value("মূল্য",d.price?d.price.amount+" "+d.price.currency:null),value("রিপোর্ট পাওয়ার সময়",d.report_time_bn));
+  parts.push(value("পরীক্ষার বিবরণ",d.description?.bn||d.description?.en),value("কেন করা হয়",d.clinical_purpose_bn),value("নমুনা",d.sample_type_bn),value("পরীক্ষার প্রস্তুতি",d.preparation?.bn||d.preparation?.en),value("ফলাফল বোঝার প্রেক্ষাপট",d.result_context_bn),value("রেফারেন্স রেঞ্জ",d.reference_range_bn),value("মূল্য",d.price?d.price.amount+" "+d.price.currency:null),value("মূল্যের তথ্যসূত্র",d.price?.source),value("মূল্য যাচাইয়ের তারিখ",d.price?.checked_at),value("রিপোর্ট পাওয়ার সময়",d.report_time_bn));
   parts.push('<p class="muted">রেফারেন্স রেঞ্জ ল্যাব, পরীক্ষাপদ্ধতি, বয়স ও অন্যান্য প্রেক্ষাপটে ভিন্ন হতে পারে। এটি একা রোগ নির্ণয় করে না।</p>');
  }
  return '<div class="detail-panel"><h4>বিস্তারিত তথ্য</h4>'+parts.join("")+'</div>';
