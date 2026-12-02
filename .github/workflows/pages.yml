@@ -1,4 +1,5 @@
 name: Deploy MediSondhan Pages
+# Each deployment is a fresh workflow run; do not rerun failed jobs in-place (Pages artifact names persist per run).
 
 on:
   push:
