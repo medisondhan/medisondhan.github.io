@@ -175,6 +175,9 @@ form.addEventListener("submit",async e=>{
 });
 </script>
 <script>
+(()=>{const params=new URLSearchParams(location.search);const type=params.get("type");if(!["doctor","facility","diagnostic_test","medicine"].includes(type))return;const button=document.querySelector('[data-type="'+type+'"]');if(!button)return;button.click();const q=params.get("q");if(q){const input=document.getElementById("query");input.value=q;document.getElementById("searchForm").requestSubmit();}})();
+</script>
+<script>
 
 async function updateVisitorStats(){
  const box=document.getElementById("visitorStats");if(!box)return;
