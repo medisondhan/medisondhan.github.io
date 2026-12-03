@@ -94,7 +94,7 @@ const API="https://sjp-website-api.shahjalalpramanik-bpl.workers.dev";
 const form=document.getElementById("searchForm"),input=document.getElementById("query"),statusBox=document.getElementById("status"),resultsBox=document.getElementById("results"),searchPanel=document.getElementById("searchPanel");
 let selectedType="";let selectedFacilityType="";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const labels={doctor:"ডাক্তার খুঁজুন",facility:"হাসপাতাল ও প্রতিষ্ঠান",diagnostic_test:"ডায়াগনস্টিক পরীক্ষা",medicine:"ওষুধ খুঁজুন",health_article:"স্বাস্থ্যতথ্য",emergency_service:"জরুরি সেবা"};
+const labels={doctor:"ডাক্তার খুঁজুন",facility:"হাসপাতাল ও প্রতিষ্ঠান",diagnostic_test:"ডায়াগনস্টিক পরীক্ষা",medicine:"ওষুধ খুঁজুন",health_article:"স্বাস্থ্যতথ্য",emergency_service:"জরুরি সেবা"};\nconst labelsEn={doctor:"Doctors",facility:"Hospitals and facilities",diagnostic_test:"Diagnostic tests",medicine:"Medicines",health_article:"Health information",emergency_service:"Emergency services"};
 document.querySelectorAll("[data-type]").forEach(btn=>btn.addEventListener("click",()=>{selectedType=btn.dataset.type;selectedFacilityType=btn.dataset.facilityType||"";searchPanel.hidden=false;document.getElementById("selectedTitle").textContent=selectedFacilityType==="diagnostic_center"?"ডায়াগনস্টিক সেন্টার খুঁজুন":(labels[selectedType]||"অনুসন্ধান");document.getElementById("selectedHelp").textContent=btn.dataset.placeholder;input.placeholder=btn.dataset.placeholder;statusBox.textContent="এখন "+(labels[selectedType]||"এই বিভাগে")+" অনুসন্ধান করুন।";resultsBox.replaceChildren();input.value="";searchPanel.scrollIntoView({behavior:"smooth",block:"center"});input.focus()}));
 document.getElementById("closeSearch").addEventListener("click",()=>{searchPanel.hidden=true;resultsBox.replaceChildren()});
 function detailValue(label,value){return '<p><strong>'+esc(label)+' :</strong> '+(value!==null&&value!==undefined&&String(value).trim()?esc(value):'<span class="unavailable">তথ্য পাওয়া যায়নি</span>')+'</p>'}
@@ -150,7 +150,7 @@ function renderDetails(item){
 const detailPage=document.getElementById("detailPage"),directory=document.querySelector(".directory"),quickSection=document.querySelector(".quick"),safetyNotice=document.querySelector(".safety"),footer=document.querySelector(".foot"),topHeader=document.querySelector(".top");
 async function openDetailPage(item,title){
  const isDoctor=item.entity_type==="doctor";
- const shell='<div class="detail-shell"><div class="detail-toolbar"><button type="button" class="detail-back" id="detailBack">← Back to results</button></div><span class="tag">'+esc(labels[item.entity_type]||"বিস্তারিত তথ্য")+'</span><h1 class="detail-title">'+esc(title)+'</h1><p class="detail-subtitle">'+esc(item.display_en||"")+'</p><div id="detailBody"><p>যাচাইকৃত বিস্তারিত তথ্য লোড হচ্ছে…</p></div></div>';
+ const shell='<div class="detail-shell"><div class="detail-toolbar"><button type="button" class="detail-back" id="detailBack">← Back to results</button></div><span class="tag">'+esc(labelsEn[item.entity_type]||"Details")+'</span><h1 class="detail-title">'+esc(title)+'</h1><p class="detail-subtitle">'+esc(item.display_en||"")+'</p><div id="detailBody"><p>যাচাইকৃত বিস্তারিত তথ্য লোড হচ্ছে…</p></div></div>';
  detailPage.innerHTML=shell;
  topHeader.hidden=true;directory.hidden=true;quickSection.hidden=true;safetyNotice.hidden=true;footer.hidden=true;detailPage.hidden=false;document.body.style.overflow="hidden";detailPage.scrollTop=0;
  document.getElementById("detailBack").addEventListener("click",closeDetailPage);
@@ -186,7 +186,7 @@ async function openDetailPage(item,title){
    return;
   }
  }
- const subtitle=[current.display_en,current.summary?.designation,current.summary?.degrees,current.summary?.generic,current.summary?.strength].filter(Boolean).join(" · ");
+ const subtitle=[current.summary?.designation_en,current.summary?.degrees_en,current.summary?.generic_en,current.summary?.strength].filter(Boolean).join(" · ");
  detailPage.querySelector(".detail-subtitle").textContent=subtitle||"";
  document.getElementById("detailBody").innerHTML=renderDetails(current);
  detailPage.querySelectorAll(".brand-open").forEach(button=>button.addEventListener("click",()=>{
@@ -255,10 +255,10 @@ form.addEventListener("submit",async e=>{
    const card=document.createElement("article");card.className="result";
    const summary=item.summary||{};
    const location=summary.location||[item.area,item.district].filter(Boolean).join(" · ");
-   const title=item.display_en||item.display_bn||"Result";
+   const title=item.display_en||"Name unavailable";
    const cue=[summary.designation,summary.degrees,summary.generic,summary.strength,summary.dosage_form,summary.manufacturer,summary.category,location].filter(Boolean).slice(0,4).join(" · ");
    const expandable=["doctor","medicine","facility","diagnostic_test"].includes(item.entity_type);
-   card.innerHTML='<span class="tag">'+esc(item.selectedBrand?"Verified brand":(item.entity_type==="facility"&&selectedFacilityType==="diagnostic_center"?"Diagnostic centre":(labelsEn[item.entity_type]||"Information")))+'</span><h3>'+(expandable?'<button type="button" class="result-name" aria-expanded="false">'+esc(title)+'</button>':esc(title))+'</h3><div class="en">'+esc(item.display_en||"")+'</div><div class="meta">'+(cue?'<div>'+esc(cue)+'</div>':"")+'</div>';
+   card.innerHTML='<span class="tag">'+esc(item.selectedBrand?"Verified brand":(item.entity_type==="facility"&&selectedFacilityType==="diagnostic_center"?"Diagnostic centre":(labelsEn[item.entity_type]||"Information")))+'</span><h3>'+(expandable?'<button type="button" class="result-name" aria-expanded="false">'+esc(title)+'</button>':esc(title))+'</h3><div class="meta">'+(cue?'<div>'+esc(cue)+'</div>':"")+'</div>';
    if(expandable){const nameButton=card.querySelector(".result-name");nameButton.addEventListener("click",()=>openDetailPage(item,title))}
    resultsBox.append(card);
   } }catch(err){statusBox.textContent=err instanceof TypeError?"সংযোগ/CORS সমস্যা: "+err.message:"সার্ভার ত্রুটি: "+err.message;console.error("MediSondhan search failure:",err)}
