@@ -112,21 +112,21 @@ function renderDetails(item){
   parts.push(block("চেম্বার ও আলাদা সিরিয়াল নম্বর",chamberHtml));
  }else if(item.entity_type==="medicine"){
   const selectedBrand=item.selectedBrand||null;
-  parts.push(value("জেনেরিক",d.generic?.bn||d.generic?.en||item.summary?.generic));
+  parts.push(value("Generic",d.generic?.en||item.summary?.generic_en||item.summary?.generic));
   if(selectedBrand){
-   parts.push(value("ব্র্যান্ড",selectedBrand.brand_name_bn||selectedBrand.brand_name_en));
-   parts.push(value("শক্তি",selectedBrand.strength));
-   parts.push(value("প্রস্তুত রূপ",selectedBrand.dosage_form));
-   parts.push(value("প্রস্তুতকারক",selectedBrand.manufacturer_name_bn||selectedBrand.manufacturer_name_en));
-   parts.push(value("নিবন্ধন নম্বর",selectedBrand.registration_number));
-   if(selectedBrand.registry_match_status)parts.push(value("DGDA রেজিস্ট্রি মিল",selectedBrand.registry_match_status));
-   if(selectedBrand.registry_match_note_bn)parts.push(value("রেজিস্ট্রি যাচাই নোট",selectedBrand.registry_match_note_bn));
-   parts.push(value("সতর্কতা",d.warnings_bn));
+   parts.push(value("Brand",selectedBrand.brand_name_en));
+   parts.push(value("Strength",selectedBrand.strength));
+   parts.push(value("Dosage form",selectedBrand.dosage_form));
+   parts.push(value("Manufacturer",selectedBrand.manufacturer_name_en));
+   parts.push(value("Registration number",selectedBrand.registration_number));
+   if(selectedBrand.registry_match_status)parts.push(value("DGDA registry match",selectedBrand.registry_match_status));
+   if(selectedBrand.registry_match_note_bn)parts.push(value("Registry verification note",selectedBrand.registry_match_note_en));
+   parts.push(value("Warnings",d.warnings_en));
   }else{
-   parts.push(value("সাধারণ তথ্য",d.information_bn),value("সতর্কতা",d.warnings_bn));
+   parts.push(value("সাধারণ তথ্য",d.information_bn),value("Warnings",d.warnings_en));
    const brands=Array.isArray(d.brands)?d.brands:[];
-   const brandHtml=brands.length?brands.map((b,i)=>'<button type="button" class="brandrow brand-open" data-brand-index="'+i+'"><strong>'+esc(b.brand_name_bn||b.brand_name_en||"ব্র্যান্ড")+' · '+esc(b.strength||"শক্তি উল্লেখ নেই")+'</strong><small>'+esc(b.manufacturer_name_bn||b.manufacturer_name_en||"প্রস্তুতকারক: তথ্য পাওয়া যায়নি")+' · '+esc(b.dosage_form||"প্রস্তুত রূপ: তথ্য পাওয়া যায়নি")+' · বিস্তারিত দেখুন →</small></button>').join(""):'<p class="unavailable">বিকল্প ব্র্যান্ডের তথ্য পাওয়া যায়নি।</p>';
-   parts.push(block("একই জেনেরিকের যাচাইকৃত ব্র্যান্ড",brandHtml));
+   const brandHtml=brands.length?brands.map((b,i)=>'<button type="button" class="brandrow brand-open" data-brand-index="'+i+'"><strong>'+esc(b.brand_name_en||"Brand")+' · '+esc(b.strength||"শক্তি উল্লেখ নেই")+'</strong><small>'+esc(b.manufacturer_name_en||"Manufacturer not listed")+' · '+esc(b.dosage_form||"প্রস্তুত রূপ: তথ্য পাওয়া যায়নি")+' · বিস্তারিত দেখুন →</small></button>').join(""):'<p class="unavailable">বিকল্প ব্র্যান্ডের তথ্য পাওয়া যায়নি।</p>';
+   parts.push(block("Verified brands with the same generic",brandHtml));
   }
  }else if(item.entity_type==="facility"){
   parts.push(value("পূর্ণ ঠিকানা",d.address?.bn||d.address?.en));
@@ -150,7 +150,7 @@ function renderDetails(item){
 const detailPage=document.getElementById("detailPage"),directory=document.querySelector(".directory"),quickSection=document.querySelector(".quick"),safetyNotice=document.querySelector(".safety"),footer=document.querySelector(".foot"),topHeader=document.querySelector(".top");
 async function openDetailPage(item,title){
  const isDoctor=item.entity_type==="doctor";
- const shell='<div class="detail-shell"><div class="detail-toolbar"><button type="button" class="detail-back" id="detailBack">← ফলাফলে ফিরে যান</button></div><span class="tag">'+esc(labels[item.entity_type]||"বিস্তারিত তথ্য")+'</span><h1 class="detail-title">'+esc(title)+'</h1><p class="detail-subtitle">'+esc(item.display_en||"")+'</p><div id="detailBody"><p>যাচাইকৃত বিস্তারিত তথ্য লোড হচ্ছে…</p></div></div>';
+ const shell='<div class="detail-shell"><div class="detail-toolbar"><button type="button" class="detail-back" id="detailBack">← Back to results</button></div><span class="tag">'+esc(labels[item.entity_type]||"বিস্তারিত তথ্য")+'</span><h1 class="detail-title">'+esc(title)+'</h1><p class="detail-subtitle">'+esc(item.display_en||"")+'</p><div id="detailBody"><p>যাচাইকৃত বিস্তারিত তথ্য লোড হচ্ছে…</p></div></div>';
  detailPage.innerHTML=shell;
  topHeader.hidden=true;directory.hidden=true;quickSection.hidden=true;safetyNotice.hidden=true;footer.hidden=true;detailPage.hidden=false;document.body.style.overflow="hidden";detailPage.scrollTop=0;
  document.getElementById("detailBack").addEventListener("click",closeDetailPage);
@@ -255,10 +255,10 @@ form.addEventListener("submit",async e=>{
    const card=document.createElement("article");card.className="result";
    const summary=item.summary||{};
    const location=summary.location||[item.area,item.district].filter(Boolean).join(" · ");
-   const title=item.display_bn||item.display_en||"ফলাফল";
+   const title=item.display_en||item.display_bn||"Result";
    const cue=[summary.designation,summary.degrees,summary.generic,summary.strength,summary.dosage_form,summary.manufacturer,summary.category,location].filter(Boolean).slice(0,4).join(" · ");
    const expandable=["doctor","medicine","facility","diagnostic_test"].includes(item.entity_type);
-   card.innerHTML='<span class="tag">'+esc(item.selectedBrand?"যাচাইকৃত ব্র্যান্ড":(item.entity_type==="facility"&&selectedFacilityType==="diagnostic_center"?"ডায়াগনস্টিক সেন্টার":(labels[item.entity_type]||"তথ্য")))+'</span><h3>'+(expandable?'<button type="button" class="result-name" aria-expanded="false">'+esc(title)+'</button>':esc(title))+'</h3><div class="en">'+esc(item.display_en||"")+'</div><div class="meta">'+(cue?'<div>'+esc(cue)+'</div>':"")+'</div>';
+   card.innerHTML='<span class="tag">'+esc(item.selectedBrand?"Verified brand":(item.entity_type==="facility"&&selectedFacilityType==="diagnostic_center"?"Diagnostic centre":(labelsEn[item.entity_type]||"Information")))+'</span><h3>'+(expandable?'<button type="button" class="result-name" aria-expanded="false">'+esc(title)+'</button>':esc(title))+'</h3><div class="en">'+esc(item.display_en||"")+'</div><div class="meta">'+(cue?'<div>'+esc(cue)+'</div>':"")+'</div>';
    if(expandable){const nameButton=card.querySelector(".result-name");nameButton.addEventListener("click",()=>openDetailPage(item,title))}
    resultsBox.append(card);
   } }catch(err){statusBox.textContent=err instanceof TypeError?"সংযোগ/CORS সমস্যা: "+err.message:"সার্ভার ত্রুটি: "+err.message;console.error("MediSondhan search failure:",err)}
