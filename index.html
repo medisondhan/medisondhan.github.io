@@ -209,11 +209,11 @@ form.addEventListener("submit",async e=>{
  try{
   // Search using the original query plus common Bengali/Banglish equivalents.
   const aliases=[
-   [/\\bnapa\\b/gi,"নাপা"],[/\\bparacetamol\\b/gi,"প্যারাসিটামল"],[/\\bacetaminophen\\b/gi,"প্যারাসিটামল"],
-   [/\\bjor\\b/gi,"জ্বর"],[/\\bfever\\b/gi,"জ্বর"],[/\\bmatha betha\\b/gi,"মাথা ব্যথা"],[/\\bmatha\\b/gi,"মাথা"],[/\\bbetha\\b/gi,"ব্যথা"],
-   [/\\bkashi\\b/gi,"কাশি"],[/\\bshordi\\b/gi,"সর্দি"],[/\\bthanda\\b/gi,"ঠান্ডা"],[/\\bpet betha\\b/gi,"পেট ব্যথা"],
-   [/\\bdiabetes\\b/gi,"ডায়াবেটিস"],[/\\bdiabetis\\b/gi,"ডায়াবেটিস"],[/\\bomeprazole\\b/gi,"ওমিপ্রাজল"],
-   [/\\bcetirizine\\b/gi,"সিটিরিজিন"],[/\\bmetformin\\b/gi,"মেটফরমিন"],[/\\bibuprofen\\b/gi,"আইবুপ্রোফেন"]
+   [/\bnapa\b/gi,"নাপা"],[/\bparacetamol\b/gi,"প্যারাসিটামল"],[/\bacetaminophen\b/gi,"প্যারাসিটামল"],
+   [/\bjor\b/gi,"জ্বর"],[/\bfever\b/gi,"জ্বর"],[/\bmatha betha\b/gi,"মাথা ব্যথা"],[/\bmatha\b/gi,"মাথা"],[/\bbetha\b/gi,"ব্যথা"],
+   [/\bkashi\b/gi,"কাশি"],[/\bshordi\b/gi,"সর্দি"],[/\bthanda\b/gi,"ঠান্ডা"],[/\bpet betha\b/gi,"পেট ব্যথা"],
+   [/\bdiabetes\b/gi,"ডায়াবেটিস"],[/\bdiabetis\b/gi,"ডায়াবেটিস"],[/\bomeprazole\b/gi,"ওমিপ্রাজল"],
+   [/\bcetirizine\b/gi,"সিটিরিজিন"],[/\bmetformin\b/gi,"মেটফরমিন"],[/\bibuprofen\b/gi,"আইবুপ্রোফেন"]
   ];
   const aliasQuery=aliases.reduce((v,[pattern,word])=>v.replace(pattern,word),q);
   const queries=[...new Set([q,aliasQuery])];
