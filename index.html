@@ -134,16 +134,48 @@ function renderDetails(item){
 }
 
 const detailPage=document.getElementById("detailPage"),directory=document.querySelector(".directory"),quickSection=document.querySelector(".quick"),safetyNotice=document.querySelector(".safety"),footer=document.querySelector(".foot"),topHeader=document.querySelector(".top");
-function openDetailPage(item,title){
- const subtitle=[item.display_en,item.summary?.designation,item.summary?.degrees,item.summary?.generic,item.summary?.strength].filter(Boolean).join(" · ");
- detailPage.innerHTML='<div class="detail-shell"><div class="detail-toolbar"><button type="button" class="detail-back" id="detailBack">← ফলাফলে ফিরে যান</button></div><span class="tag">'+esc(labels[item.entity_type]||"বিস্তারিত তথ্য")+'</span><h1 class="detail-title">'+esc(title)+'</h1><p class="detail-subtitle">'+esc(subtitle||"")+'</p>'+renderDetails(item)+'</div>';
+async function openDetailPage(item,title){
+ const isDoctor=item.entity_type==="doctor";
+ const shell='<div class="detail-shell"><div class="detail-toolbar"><button type="button" class="detail-back" id="detailBack">← ফলাফলে ফিরে যান</button></div><span class="tag">'+esc(labels[item.entity_type]||"বিস্তারিত তথ্য")+'</span><h1 class="detail-title">'+esc(title)+'</h1><p class="detail-subtitle">'+esc(item.display_en||"")+'</p><div id="detailBody"><p>যাচাইকৃত বিস্তারিত তথ্য লোড হচ্ছে…</p></div></div>';
+ detailPage.innerHTML=shell;
  topHeader.hidden=true;directory.hidden=true;quickSection.hidden=true;safetyNotice.hidden=true;footer.hidden=true;detailPage.hidden=false;document.body.style.overflow="hidden";detailPage.scrollTop=0;
  document.getElementById("detailBack").addEventListener("click",closeDetailPage);
+ let current=item;
+ if(isDoctor){
+  try{
+   const u=new URL(API+"/health-platform/detail");u.searchParams.set("type","doctor");u.searchParams.set("id",item.entity_id);
+   const response=await fetch(u,{cache:"no-store"}),payload=await response.json();
+   if(!response.ok||!payload.ok)throw new Error(payload.error||"চিকিৎসকের তথ্য পাওয়া যায়নি");
+   const r=payload.record||{};
+   const parseArray=v=>{if(Array.isArray(v))return v;if(!v)return[];try{const x=JSON.parse(v);return Array.isArray(x)?x:[]}catch{return[]}};
+   const workplaceIds=parseArray(r.workplace_ids_json);
+   const chambers=parseArray(r.chamber_locations_json);
+   const workplaceRecords=await Promise.all(workplaceIds.slice(0,8).map(async id=>{
+    const facilityId=typeof id==="string"?id:(id.facility_id||id.id||id.workplace_id);
+    if(!facilityId)return null;
+    try{const fu=new URL(API+"/health-platform/detail");fu.searchParams.set("type","facility");fu.searchParams.set("id",facilityId);const fr=await fetch(fu,{cache:"no-store"});const fd=await fr.json();return fr.ok&&fd.ok?fd.record:null}catch{return null}
+   }));
+   const workplaces=workplaceRecords.filter(Boolean).map(x=>[x.name_bn||x.name_en,x.address_bn||x.address_en,x.area,x.district].filter(Boolean).join(" · "));
+   const resolvedChambers=chambers.map(c=>{
+    if(typeof c==="string")return c;
+    const phone=c.phone||c.appointment_phone||c.phone_public||r.appointment_phone_public;
+    return {...c,phone:phone||null};
+   });
+   current={...item,display_en:r.name_en||item.display_en,summary:{...(item.summary||{}),degrees:r.degrees_bn||r.degrees_en},details:{designation:"চিকিৎসক",degrees:r.degrees_bn||r.degrees_en||null,specialties:parseArray(r.specialties_json),workplaces:{bn:workplaces.join(" / ")||workplaceIds.map(x=>typeof x==="string"?x:(x.name_bn||x.name_en||x.id||"")).filter(Boolean).join(" / ")||null},chambers:resolvedChambers,appointment_phone_public:r.appointment_phone_public||null}};
+   }
+  }catch(error){
+   document.getElementById("detailBody").innerHTML='<div class="detail-panel"><p class="unavailable">বিস্তারিত তথ্য লোড করা যায়নি: '+esc(error.message)+'</p></div>';
+   return;
+  }
+ }
+ const subtitle=[current.display_en,current.summary?.designation,current.summary?.degrees,current.summary?.generic,current.summary?.strength].filter(Boolean).join(" · ");
+ detailPage.querySelector(".detail-subtitle").textContent=subtitle||"";
+ document.getElementById("detailBody").innerHTML=renderDetails(current);
  detailPage.querySelectorAll(".brand-open").forEach(button=>button.addEventListener("click",()=>{
-  const brand=(item.details?.brands||item.alternatives||[])[Number(button.dataset.brandIndex)];
+  const brand=(current.details?.brands||current.alternatives||[])[Number(button.dataset.brandIndex)];
   if(!brand)return;
-  const generic=item.details?.generic||{bn:item.generic_name_bn,en:item.generic_name_en};
-  const brandItem={...item,display_bn:brand.brand_name_bn||brand.brand_name_en||"বিকল্প ব্র্যান্ড",display_en:brand.brand_name_en||"",summary:{generic:generic.bn||generic.en||null,strength:brand.strength||null,manufacturer:brand.manufacturer_name_bn||brand.manufacturer_name_en||null},details:{generic,brands:[brand],information_bn:item.details?.information_bn,warnings_bn:item.details?.warnings_bn}};
+  const generic=current.details?.generic||{bn:current.generic_name_bn,en:current.generic_name_en};
+  const brandItem={...current,display_bn:brand.brand_name_bn||brand.brand_name_en||"বিকল্প ব্র্যান্ড",display_en:brand.brand_name_en||"",summary:{generic:generic.bn||generic.en||null,strength:brand.strength||null,manufacturer:brand.manufacturer_name_bn||brand.manufacturer_name_en||null},details:{generic,brands:[brand],information_bn:current.details?.information_bn,warnings_bn:current.details?.warnings_bn}};
   openDetailPage(brandItem,brandItem.display_bn);
  }));
  const specialistForm=detailPage.querySelector("#specialistSearchForm");
