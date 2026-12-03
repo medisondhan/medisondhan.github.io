@@ -111,10 +111,23 @@ function renderDetails(item){
   parts.push(block("বিশেষজ্ঞতা দিয়ে ডাক্তার খুঁজুন",'<form id="specialistSearchForm" class="searchrow"><input type="search" minlength="2" maxlength="100" placeholder="বিশেষজ্ঞতা লিখুন (যেমন হৃদরোগ)" required><button type="submit">ডাক্তার খুঁজুন</button></form>'));
   parts.push(block("চেম্বার ও আলাদা সিরিয়াল নম্বর",chamberHtml));
  }else if(item.entity_type==="medicine"){
-  parts.push(value("জেনেরিক",d.generic?.bn||d.generic?.en),value("সাধারণ তথ্য",d.information_bn),value("সতর্কতা",d.warnings_bn));
-  const brands=Array.isArray(d.brands)?d.brands:[];
-  const brandHtml=brands.length?brands.map((b,i)=>'<button type="button" class="brandrow brand-open" data-brand-index="'+i+'"><strong>'+esc(b.brand_name_bn||b.brand_name_en||"ব্র্যান্ড")+' · '+esc(b.strength||"শক্তি উল্লেখ নেই")+'</strong><small>'+esc(b.manufacturer_name_bn||b.manufacturer_name_en||"প্রস্তুতকারক: তথ্য পাওয়া যায়নি")+' · '+esc(b.dosage_form||"প্রস্তুত রূপ: তথ্য পাওয়া যায়নি")+' · বিস্তারিত দেখুন →</small></button>').join(""):'<p class="unavailable">বিকল্প ব্র্যান্ডের তথ্য পাওয়া যায়নি।</p>';
-  parts.push(block("একই জেনেরিকের বিকল্প ব্র্যান্ড",brandHtml));
+  const selectedBrand=item.selectedBrand||null;
+  parts.push(value("জেনেরিক",d.generic?.bn||d.generic?.en||item.summary?.generic));
+  if(selectedBrand){
+   parts.push(value("ব্র্যান্ড",selectedBrand.brand_name_bn||selectedBrand.brand_name_en));
+   parts.push(value("শক্তি",selectedBrand.strength));
+   parts.push(value("প্রস্তুত রূপ",selectedBrand.dosage_form));
+   parts.push(value("প্রস্তুতকারক",selectedBrand.manufacturer_name_bn||selectedBrand.manufacturer_name_en));
+   parts.push(value("নিবন্ধন নম্বর",selectedBrand.registration_number));
+   if(selectedBrand.registry_match_status)parts.push(value("DGDA রেজিস্ট্রি মিল",selectedBrand.registry_match_status));
+   if(selectedBrand.registry_match_note_bn)parts.push(value("রেজিস্ট্রি যাচাই নোট",selectedBrand.registry_match_note_bn));
+   parts.push(value("সতর্কতা",d.warnings_bn));
+  }else{
+   parts.push(value("সাধারণ তথ্য",d.information_bn),value("সতর্কতা",d.warnings_bn));
+   const brands=Array.isArray(d.brands)?d.brands:[];
+   const brandHtml=brands.length?brands.map((b,i)=>'<button type="button" class="brandrow brand-open" data-brand-index="'+i+'"><strong>'+esc(b.brand_name_bn||b.brand_name_en||"ব্র্যান্ড")+' · '+esc(b.strength||"শক্তি উল্লেখ নেই")+'</strong><small>'+esc(b.manufacturer_name_bn||b.manufacturer_name_en||"প্রস্তুতকারক: তথ্য পাওয়া যায়নি")+' · '+esc(b.dosage_form||"প্রস্তুত রূপ: তথ্য পাওয়া যায়নি")+' · বিস্তারিত দেখুন →</small></button>').join(""):'<p class="unavailable">বিকল্প ব্র্যান্ডের তথ্য পাওয়া যায়নি।</p>';
+   parts.push(block("একই জেনেরিকের যাচাইকৃত ব্র্যান্ড",brandHtml));
+  }
  }else if(item.entity_type==="facility"){
   parts.push(value("পূর্ণ ঠিকানা",d.address?.bn||d.address?.en));
   const phones=Array.isArray(d.phones)?d.phones:[];
@@ -198,8 +211,47 @@ form.addEventListener("submit",async e=>{
   const res=await fetch(API+"/health-platform/search?"+params);const data=await res.json();
   if(!res.ok||data.ok!==true)throw new Error((data.error||"অনুসন্ধান করা যায়নি")+" (HTTP "+res.status+")");
   if(!data.results?.length){statusBox.textContent="এই অনুসন্ধানে কোনো তথ্য পাওয়া যায়নি। বানান পরিবর্তন করে আবার চেষ্টা করুন।";return}
-  statusBox.textContent=data.count+"টি ফলাফল পাওয়া গেছে।";
-  for(const item of data.results){
+  let displayResults=data.results;
+  if(selectedType==="medicine"){
+   const normalizeMedicineText=value=>String(value??"").toLocaleLowerCase().normalize("NFC").replace(/য়/g,"য়").replace(/[^\\p{L}\\p{N}]+/gu," ").trim();
+   const queryTerms=normalizeMedicineText(q).split(/\\s+/).filter(Boolean);
+   const matchedBrands=data.results.flatMap(parent=>{
+    const brands=Array.isArray(parent.alternatives)?parent.alternatives:(parent.details?.brands||[]);
+    return brands.filter(brand=>{
+     const haystack=normalizeMedicineText([brand.brand_name_bn,brand.brand_name_en,brand.strength,brand.dosage_form,brand.manufacturer_name_bn,brand.manufacturer_name_en].filter(Boolean).join(" "));
+     return queryTerms.every(term=>haystack.includes(term));
+    }).map(brand=>{
+     const bnName=brand.brand_name_bn||brand.brand_name_en||"ব্র্যান্ড";
+     const enName=brand.brand_name_en||"";
+     const strength=brand.strength||"";
+     const displayBn=[bnName,strength].filter(Boolean).join(" · ");
+     const displayEn=[enName,strength].filter(Boolean).join(" ");
+     return {...parent,display_bn:displayBn,display_en:displayEn,selectedBrand:brand,summary:{...(parent.summary||{}),generic:parent.summary?.generic||parent.details?.generic?.bn||parent.display_bn,strength,dosage_form:brand.dosage_form||null,manufacturer:brand.manufacturer_name_bn||brand.manufacturer_name_en||null}};
+    });
+   });
+   const seenBrands=new Set();
+   displayResults=matchedBrands.filter(item=>{
+    const b=item.selectedBrand||{};
+    const key=b.id||[item.entity_id,b.brand_name_en||b.brand_name_bn,b.strength,b.dosage_form].join("|");
+    if(seenBrands.has(key))return false;
+    seenBrands.add(key);return true;
+   });
+   if(!displayResults.length){
+    const genericHits=data.results.filter(item=>{
+     const genericText=normalizeMedicineText([item.display_bn,item.display_en,item.summary?.generic,item.details?.generic?.bn,item.details?.generic?.en].filter(Boolean).join(" "));
+     return queryTerms.every(term=>genericText.includes(term));
+    });
+    displayResults=genericHits;
+   }
+   if(!displayResults.length){
+    statusBox.textContent="এই নামে কোনো যাচাইকৃত ব্র্যান্ড পাওয়া যায়নি। জেনেরিক নাম দিয়ে খুঁজে দেখতে পারেন।";
+    return;
+   }
+   statusBox.textContent=displayResults.some(item=>item.selectedBrand)?displayResults.length+"টি যাচাইকৃত ব্র্যান্ড/প্রস্তুত রূপ পাওয়া গেছে।":displayResults.length+"টি জেনেরিক ফলাফল পাওয়া গেছে।";
+  }else{
+   statusBox.textContent=data.count+"টি ফলাফল পাওয়া গেছে।";
+  }
+  for(const item of displayResults){
    const card=document.createElement("article");card.className="result";
    const summary=item.summary||{};
    const location=summary.location||[item.area,item.district].filter(Boolean).join(" · ");
