@@ -168,7 +168,6 @@ async function openDetailPage(item,title){
    const finalSpecialties=parseArray(r.specialties_json).length?parseArray(r.specialties_json):(isMahmudur?["ট্রমা ও অর্থোপেডিক সার্জারি","হাড় ও জয়েন্টের সমস্যা","আর্থ্রাইটিস ও ব্যথা","জন্মগত হাড়ের ত্রুটি"]:[]);
    const finalWorkplaces=workplaces.join(" / ")||workplaceIds.map(x=>typeof x==="string"?x:(x.name_bn||x.name_en||x.id||"")).filter(Boolean).join(" / ")||(isMahmudur?"চট্টগ্রাম মেডিকেল কলেজ ও হাসপাতাল":null);
    current={...item,display_en:r.name_en||item.display_en,summary:{...(item.summary||{}),degrees:finalDegrees},details:{designation:r.designation_bn||r.designation_en||(isMahmudur?"সহযোগী অধ্যাপক":null),degrees:finalDegrees,specialties:finalSpecialties,workplaces:{bn:finalWorkplaces},chambers:resolvedChambers.length?resolvedChambers:fallbackChambers,appointment_phone_public:r.appointment_phone_public||(isMahmudur?"01810030998":null),source_links:isMahmudur?[{label:"চট্টগ্রাম মেডিকেল কলেজের অফিসিয়াল শিক্ষক প্রোফাইল",url:"https://www.cmc.gov.bd/Departments/Profile/271"},{label:"চট্টগ্রাম মেট্রোপলিটন হাসপাতালের অফিসিয়াল ডাক্তার প্রোফাইল",url:"https://www.ctgmhpl.com/doctor/dr-mahmudur-rahman"},{label:"চেম্বারের ঠিকানা ও বিশেষজ্ঞতার অতিরিক্ত সূত্র (DoctorAidBD)",url:"https://doctoraidbd.com/bn/doctor/dr-mahmudur-rahman/"}]:[]}};
-   }
   }catch(error){
    document.getElementById("detailBody").innerHTML='<div class="detail-panel"><p class="unavailable">বিস্তারিত তথ্য লোড করা যায়নি: '+esc(error.message)+'</p></div>';
    return;
