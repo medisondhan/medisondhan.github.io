@@ -258,7 +258,7 @@ form.addEventListener("submit",async e=>{
    const title=item.display_bn||item.display_en||"ফলাফল";
    const cue=[summary.designation,summary.degrees,summary.generic,summary.strength,summary.dosage_form,summary.manufacturer,summary.category,location].filter(Boolean).slice(0,4).join(" · ");
    const expandable=["doctor","medicine","facility","diagnostic_test"].includes(item.entity_type);
-   card.innerHTML='<span class="tag">'+esc(item.entity_type==="facility"&&selectedFacilityType==="diagnostic_center"?"ডায়াগনস্টিক সেন্টার":(labels[item.entity_type]||"তথ্য"))+'</span><h3>'+(expandable?'<button type="button" class="result-name" aria-expanded="false">'+esc(title)+'</button>':esc(title))+'</h3><div class="en">'+esc(item.display_en||"")+'</div><div class="meta">'+(cue?'<div>'+esc(cue)+'</div>':"")+'</div>';
+   card.innerHTML='<span class="tag">'+esc(item.selectedBrand?"যাচাইকৃত ব্র্যান্ড":(item.entity_type==="facility"&&selectedFacilityType==="diagnostic_center"?"ডায়াগনস্টিক সেন্টার":(labels[item.entity_type]||"তথ্য")))+'</span><h3>'+(expandable?'<button type="button" class="result-name" aria-expanded="false">'+esc(title)+'</button>':esc(title))+'</h3><div class="en">'+esc(item.display_en||"")+'</div><div class="meta">'+(cue?'<div>'+esc(cue)+'</div>':"")+'</div>';
    if(expandable){const nameButton=card.querySelector(".result-name");nameButton.addEventListener("click",()=>openDetailPage(item,title))}
    resultsBox.append(card);
   } }catch(err){statusBox.textContent=err instanceof TypeError?"সংযোগ/CORS সমস্যা: "+err.message:"সার্ভার ত্রুটি: "+err.message;console.error("MediSondhan search failure:",err)}
