@@ -232,7 +232,7 @@ form.addEventListener("submit",async e=>{
   if(selectedType==="medicine"){
    const normalizeMedicineText=value=>String(value??"").toLocaleLowerCase().normalize("NFC").replace(/য়/g,"য়").replace(/[^\p{L}\p{N}]+/gu," ").trim();
    const queryTerms=normalizeMedicineText(q).split(/\s+/).filter(Boolean);
-   const matchedBrands=data.results.flatMap(parent=>{
+   const matchedBrands=results.flatMap(parent=>{
     const brands=Array.isArray(parent.alternatives)?parent.alternatives:(parent.details?.brands||[]);
     return brands.filter(brand=>{
      const haystack=normalizeMedicineText([brand.brand_name_bn,brand.brand_name_en,brand.strength,brand.dosage_form,brand.manufacturer_name_bn,brand.manufacturer_name_en].filter(Boolean).join(" "));
@@ -254,7 +254,7 @@ form.addEventListener("submit",async e=>{
     seenBrands.add(key);return true;
    });
    if(!displayResults.length){
-    const genericHits=data.results.filter(item=>{
+    const genericHits=results.filter(item=>{
      const genericText=normalizeMedicineText([item.display_bn,item.display_en,item.summary?.generic,item.details?.generic?.bn,item.details?.generic?.en].filter(Boolean).join(" "));
      return queryTerms.every(term=>genericText.includes(term));
     });
@@ -266,7 +266,7 @@ form.addEventListener("submit",async e=>{
    }
    statusBox.textContent=displayResults.some(item=>item.selectedBrand)?displayResults.length+"টি যাচাইকৃত ব্র্যান্ড/প্রস্তুত রূপ পাওয়া গেছে।":displayResults.length+"টি জেনেরিক ফলাফল পাওয়া গেছে।";
   }else{
-   statusBox.textContent=data.count+"টি ফলাফল পাওয়া গেছে।";
+   statusBox.textContent=results.length+"টি ফলাফল পাওয়া গেছে।";
   }
   for(const item of displayResults){
    const card=document.createElement("article");card.className="result";
