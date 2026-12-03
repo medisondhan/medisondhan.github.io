@@ -213,8 +213,8 @@ form.addEventListener("submit",async e=>{
   if(!data.results?.length){statusBox.textContent="এই অনুসন্ধানে কোনো তথ্য পাওয়া যায়নি। বানান পরিবর্তন করে আবার চেষ্টা করুন।";return}
   let displayResults=data.results;
   if(selectedType==="medicine"){
-   const normalizeMedicineText=value=>String(value??"").toLocaleLowerCase().normalize("NFC").replace(/য়/g,"য়").replace(/[^\\p{L}\\p{N}]+/gu," ").trim();
-   const queryTerms=normalizeMedicineText(q).split(/\\s+/).filter(Boolean);
+   const normalizeMedicineText=value=>String(value??"").toLocaleLowerCase().normalize("NFC").replace(/য়/g,"য়").replace(/[^\p{L}\p{N}]+/gu," ").trim();
+   const queryTerms=normalizeMedicineText(q).split(/\s+/).filter(Boolean);
    const matchedBrands=data.results.flatMap(parent=>{
     const brands=Array.isArray(parent.alternatives)?parent.alternatives:(parent.details?.brands||[]);
     return brands.filter(brand=>{
