@@ -107,6 +107,7 @@ function renderDetails(item){
  const d=item.details||{},parts=[];
  const block=(title,body)=>'<section><h4>'+esc(title)+'</h4>'+body+'</section>';
  const value=(label,v)=>detailValue(label,v);
+ const englishValue=(label,v)=>'<p><strong>'+esc(label)+' :</strong> '+(v!==null&&v!==undefined&&String(v).trim()?esc(v):'<span class="unavailable">Information unavailable</span>')+'</p>';
  if(item.entity_type==="doctor"){
   const specs=Array.isArray(d.specialties)?d.specialties.join(" · "):d.specialties;
   const chambers=Array.isArray(d.chambers)?d.chambers:[];
@@ -124,7 +125,7 @@ function renderDetails(item){
    const dosageForm=selectedBrand.dosage_form||item.summary?.dosage_form||"Not listed";
    const manufacturer=selectedBrand.manufacturer_name_en||"Not listed";
    const field=(...keys)=>{for(const key of keys){const v=selectedBrand[key];if(v!==null&&v!==undefined&&String(v).trim())return v}return null};
-   const englishValue=(label,v)=>'<p><strong>'+esc(label)+' :</strong> '+(v!==null&&v!==undefined&&String(v).trim()?esc(v):'<span class="unavailable">Information unavailable</span>')+'</p>';
+
    const accordion=(id,title,body)=>'<section class="medicine-accordion"><button type="button" class="medicine-accordion-toggle" aria-expanded="false" aria-controls="medicine-info-'+id+'">'+title+'<span aria-hidden="true">＋</span></button><div class="medicine-accordion-content" id="medicine-info-'+id+'" hidden>'+body+'</div></section>';
    parts.push('<div class="medicine-identity-card"><div class="medicine-identity-main"><span class="medicine-kicker">PRODUCT DETAILS</span><h2>'+esc(selectedBrand.brand_name_en||"Brand name unavailable")+'</h2><p><strong>Generic:</strong> '+esc(genericName)+'</p><p><strong>Strength:</strong> '+esc(strength)+'</p><p><strong>Dosage Form:</strong> '+esc(dosageForm)+'</p><p><strong>Manufacturer:</strong> '+esc(manufacturer)+'</p></div><form id="alternativeBrandSearch" class="alternative-search"><label for="alternativeBrandQuery">Find an alternative brand or company</label><div class="alternative-search-row"><input id="alternativeBrandQuery" type="search" minlength="2" maxlength="100" placeholder="Brand or company name" autocomplete="off" required><button type="submit">Search</button></div><p class="muted">Search again anytime. Results must match this product’s generic, strength and dosage form.</p></form></div><div id="alternativeSearchStatus" class="alternative-search-status" role="status" aria-live="polite">Search by brand name, manufacturer name or company abbreviation.</div><div id="alternativeSearchResults" class="alternative-search-results"></div>');
    const adult=field("adult_dose_en");
@@ -151,9 +152,9 @@ function renderDetails(item){
     if(publicRefs.length)parts.push(block("Sources",publicRefs.map(x=>'<p><a href="'+esc(x.url)+'" target="_blank" rel="noopener">'+esc(x.title||"Official or manufacturer document")+'</a></p>').join("")));
     else if(Array.isArray(refs)&&refs.length)parts.push(block("Verification",'<p>Supporting references are retained in MediSondhan’s internal verification record. DGDA registration is not considered verified unless an exact official registry match is available.</p>'));
    }
-  }else{   parts.push(value("সাধারণ তথ্য",d.information_bn),value("Warnings",d.warnings_en));
+  }else{   parts.push(englishValue("General Information",d.information_en),englishValue("Warnings",d.warnings_en));
    const brands=Array.isArray(d.brands)?d.brands:[];
-   const brandHtml=brands.length?brands.map((b,i)=>'<button type="button" class="brandrow brand-open" data-brand-index="'+i+'"><strong>'+esc(b.brand_name_en||"Brand")+' · '+esc(b.strength||"শক্তি উল্লেখ নেই")+'</strong><small>'+esc(b.manufacturer_name_en||"Manufacturer not listed")+' · '+esc(b.dosage_form||"প্রস্তুত রূপ: তথ্য পাওয়া যায়নি")+' · বিস্তারিত দেখুন →</small></button>').join(""):'<p class="unavailable">বিকল্প ব্র্যান্ডের তথ্য পাওয়া যায়নি।</p>';
+   const brandHtml=brands.length?brands.map((b,i)=>'<button type="button" class="brandrow brand-open" data-brand-index="'+i+'"><strong>'+esc(b.brand_name_en||"Brand")+' · '+esc(b.strength||"Strength not listed")+'</strong><small>'+esc(b.manufacturer_name_en||"Manufacturer not listed")+' · '+esc(b.dosage_form||"Dosage form not listed")+' · বিস্তারিত দেখুন →</small></button>').join(""):'<p class="unavailable">বিকল্প ব্র্যান্ডের তথ্য পাওয়া যায়নি।</p>';
    parts.push(block("Verified brands with the same generic",brandHtml));
   }
  }else if(item.entity_type==="facility"){
