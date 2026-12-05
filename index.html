@@ -68,7 +68,7 @@
 <p class="muted">প্রথমে আপনার প্রয়োজনীয় বিভাগে চাপ দিন। এরপর সেই বিভাগের জন্য আলাদা সার্চ অপশন আসবে।</p>
 <div class="category-grid">
 <button class="category-card doctor-card" type="button" data-type="doctor" data-placeholder="ডাক্তারের নাম বা বিশেষজ্ঞতা লিখুন"><span class="category-icon">🩺</span><strong>ডাক্তার খুঁজুন</strong><small>ডাক্তারের নাম, বিশেষজ্ঞতা বা বিভাগ</small><span class="card-action">ডাক্তার খুঁজুন →</span></button>
-<button class="category-card medicine-card" type="button" data-type="medicine" data-placeholder="ওষুধের নাম / জেনেরিক / ব্র্যান্ড লিখুন"><span class="category-icon">💊</span><strong>ওষুধ খুঁজুন</strong><small>ওষুধের নাম, জেনেরিক, ব্র্যান্ড বা কোম্পানি</small><span class="card-action">ওষুধ খুঁজুন →</span></button>
+<button class="category-card medicine-card" type="button" data-type="medicine" data-placeholder="Enter a medicine, generic, brand or company name"><span class="category-icon">💊</span><strong>Search Medicines</strong><small>Search by medicine, generic, brand or company</small><span class="card-action">Search medicines →</span></button>
 <button class="category-card diagnostic-card" type="button" data-type="facility" data-facility-type="diagnostic_center" data-placeholder="ডায়াগনস্টিক সেন্টারের নাম বা এলাকা লিখুন"><span class="category-icon">🏥</span><strong>ডায়াগনস্টিক সেন্টার</strong><small>সেন্টারের নাম, ঠিকানা ও সেবা</small><span class="card-action">সেন্টার খুঁজুন →</span></button>
 <button class="category-card diagnostic-card" type="button" data-type="diagnostic_test" data-placeholder="টেস্টের নাম লিখুন"><span class="category-icon">🧪</span><strong>টেস্ট খুঁজুন</strong><small>পরীক্ষার নাম, কারণ ও প্রস্তুতি</small><span class="card-action">টেস্ট খুঁজুন →</span></button>
 <button class="category-card facility-card" type="button" data-type="facility" data-placeholder="হাসপাতাল বা প্রতিষ্ঠানের নাম লিখুন"><span class="category-icon">🏥</span><strong>হাসপাতাল ও প্রতিষ্ঠান</strong><small>হাসপাতাল, ক্লিনিক ও চিকিৎসাকেন্দ্র</small><span class="card-action">প্রতিষ্ঠান খুঁজুন →</span></button>
@@ -98,7 +98,7 @@ const API="https://sjp-website-api.shahjalalpramanik-bpl.workers.dev";
 const form=document.getElementById("searchForm"),input=document.getElementById("query"),statusBox=document.getElementById("status"),resultsBox=document.getElementById("results"),searchPanel=document.getElementById("searchPanel");
 let selectedType="";let selectedFacilityType="";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const labels={doctor:"ডাক্তার খুঁজুন",facility:"হাসপাতাল ও প্রতিষ্ঠান",diagnostic_test:"ডায়াগনস্টিক পরীক্ষা",medicine:"ওষুধ খুঁজুন",health_article:"স্বাস্থ্যতথ্য",emergency_service:"জরুরি সেবা"};
+const labels={doctor:"ডাক্তার খুঁজুন",facility:"হাসপাতাল ও প্রতিষ্ঠান",diagnostic_test:"ডায়াগনস্টিক পরীক্ষা",medicine:"Search Medicines",health_article:"স্বাস্থ্যতথ্য",emergency_service:"জরুরি সেবা"};
 const labelsEn={doctor:"Doctors",facility:"Hospitals and facilities",diagnostic_test:"Diagnostic tests",medicine:"Medicines",health_article:"Health information",emergency_service:"Emergency services"};
 document.querySelectorAll("[data-type]").forEach(btn=>btn.addEventListener("click",()=>{selectedType=btn.dataset.type;selectedFacilityType=btn.dataset.facilityType||"";searchPanel.hidden=false;document.body.style.overflow="hidden";document.getElementById("selectedTitle").textContent=selectedFacilityType==="diagnostic_center"?"ডায়াগনস্টিক সেন্টার খুঁজুন":(labels[selectedType]||"অনুসন্ধান");document.getElementById("selectedHelp").textContent=btn.dataset.placeholder;input.placeholder=btn.dataset.placeholder;statusBox.textContent="এখন "+(labels[selectedType]||"এই বিভাগে")+" অনুসন্ধান করুন।";resultsBox.replaceChildren();input.value="";searchPanel.scrollTop=0;input.focus()}));
 document.getElementById("closeSearch").addEventListener("click",()=>{searchPanel.hidden=true;document.body.style.overflow="";resultsBox.replaceChildren()});
@@ -178,7 +178,7 @@ const detailPage=document.getElementById("detailPage"),directory=document.queryS
 async function openDetailPage(item,title){
  const isDoctor=item.entity_type==="doctor";
  const isMedicine=item.entity_type==="medicine";
- const shell='<div class="detail-shell '+(isMedicine?"medicine-detail-shell":"")+'"><div class="detail-toolbar"><button type="button" class="detail-back" id="detailBack">← Back to results</button></div><span class="tag">'+esc(labelsEn[item.entity_type]||"Details")+'</span><h1 class="detail-title">'+esc(title)+'</h1><p class="detail-subtitle">'+esc(item.display_en||"")+'</p><div id="detailBody"><p>যাচাইকৃত বিস্তারিত তথ্য লোড হচ্ছে…</p></div></div>';
+ const shell='<div class="detail-shell '+(isMedicine?"medicine-detail-shell":"")+'"><div class="detail-toolbar"><button type="button" class="detail-back" id="detailBack">← Back to results</button></div><span class="tag">'+esc(labelsEn[item.entity_type]||"Details")+'</span><h1 class="detail-title">'+esc(title)+'</h1><p class="detail-subtitle">'+esc(item.display_en||"")+'</p><div id="detailBody"><p>'+(isMedicine?"Loading product information…":"যাচাইকৃত বিস্তারিত তথ্য লোড হচ্ছে…")+'</p></div></div>';
  detailPage.innerHTML=shell;
  topHeader.hidden=true;directory.hidden=true;quickSection.hidden=true;safetyNotice.hidden=true;footer.hidden=true;detailPage.hidden=false;document.body.style.overflow="hidden";detailPage.scrollTop=0;
  document.getElementById("detailBack").addEventListener("click",closeDetailPage);
@@ -354,10 +354,10 @@ form.addEventListener("submit",async e=>{
     displayResults=genericHits;
    }
    if(!displayResults.length){
-    statusBox.textContent="এই নামে কোনো যাচাইকৃত ব্র্যান্ড পাওয়া যায়নি। জেনেরিক নাম দিয়ে খুঁজে দেখতে পারেন।";
+    statusBox.textContent="No verified brand was found for this search. Try the generic name.";
     return;
    }
-   statusBox.textContent=displayResults.some(item=>item.selectedBrand)?displayResults.length+"টি যাচাইকৃত ব্র্যান্ড/প্রস্তুত রূপ পাওয়া গেছে।":displayResults.length+"টি জেনেরিক ফলাফল পাওয়া গেছে।";
+   statusBox.textContent=displayResults.some(item=>item.selectedBrand)?displayResults.length+" verified brand or product variant(s) found.":displayResults.length+" generic result(s) found.";
   }else{
    statusBox.textContent=results.length+"টি ফলাফল পাওয়া গেছে।";
   }
@@ -366,7 +366,7 @@ form.addEventListener("submit",async e=>{
    const summary=item.summary||{};
    const location=summary.location||[item.area,item.district].filter(Boolean).join(" · ");
    const title=item.display_en||"Name unavailable";
-   const cue=[summary.designation_en||summary.designation,summary.degrees_en||summary.degrees,selectedType==="medicine"?(summary.generic_en||summary.generic):summary.generic,summary.strength,summary.dosage_form,summary.manufacturer_en||summary.manufacturer,summary.category_en||summary.category,location].filter(Boolean).slice(0,4).join(" · ");
+   const cue=[summary.designation_en||summary.designation,summary.degrees_en||summary.degrees,selectedType==="medicine"?(summary.generic_en||item.details?.generic?.en):summary.generic,summary.strength,summary.dosage_form,selectedType==="medicine"?(summary.manufacturer_en||item.selectedBrand?.manufacturer_name_en):summary.manufacturer_en||summary.manufacturer,summary.category_en||summary.category,location].filter(Boolean).slice(0,4).join(" · ");
    const expandable=["doctor","medicine","facility","diagnostic_test"].includes(item.entity_type);
    card.innerHTML='<span class="tag">'+esc(item.selectedBrand?"Verified brand":(item.entity_type==="facility"&&selectedFacilityType==="diagnostic_center"?"Diagnostic centre":(labelsEn[item.entity_type]||"Information")))+'</span><h3>'+(expandable?'<button type="button" class="result-name" aria-expanded="false">'+esc(title)+'</button>':esc(title))+'</h3><div class="meta">'+(cue?'<div>'+esc(cue)+'</div>':"")+'</div>';
    if(expandable){const nameButton=card.querySelector(".result-name");nameButton.addEventListener("click",()=>openDetailPage(item,title))}
