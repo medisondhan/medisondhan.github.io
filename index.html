@@ -215,6 +215,72 @@ async function openDetailPage(item,title){
  const subtitle=[current.summary?.designation_en,current.summary?.degrees_en,current.summary?.generic_en,current.summary?.strength].filter(Boolean).join(" · ");
  detailPage.querySelector(".detail-subtitle").textContent=subtitle||"";
  document.getElementById("detailBody").innerHTML=renderDetails(current);
+ // Expand/collapse the English medicine information rows.
+ detailPage.querySelectorAll(".medicine-accordion-toggle").forEach(button=>button.addEventListener("click",()=>{
+  const panel=detailPage.querySelector("#"+button.getAttribute("aria-controls"));
+  const open=button.getAttribute("aria-expanded")==="true";
+  button.setAttribute("aria-expanded",String(!open));
+  panel.hidden=open;
+  button.querySelector("span").textContent=open?"＋":"−";
+ }));
+ // Search alternative brands by brand or manufacturer, while preserving exact product equivalence.
+ const alternativeForm=detailPage.querySelector("#alternativeBrandSearch");
+ if(alternativeForm)alternativeForm.addEventListener("submit",async event=>{
+  event.preventDefault();
+  const query=detailPage.querySelector("#alternativeBrandQuery").value.trim();
+  const status=detailPage.querySelector("#alternativeSearchStatus");
+  const box=detailPage.querySelector("#alternativeSearchResults");
+  if(query.length<2)return;
+  status.textContent="Searching for equivalent brands…";box.replaceChildren();
+  const norm=value=>String(value??"").toLocaleLowerCase().normalize("NFKC").replace(/[®™]/g,"").replace(/[^a-z0-9]+/g," ").trim();
+  const target=current.selectedBrand||selectedBrand;
+  const targetGeneric=norm(current.details?.generic?.en||current.generic_name_en||current.summary?.generic_en||current.summary?.generic);
+  const targetStrength=norm(target?.strength||current.summary?.strength);
+  const targetForm=norm(target?.dosage_form||current.summary?.dosage_form);
+  const targetManufacturer=norm(target?.manufacturer_name_en);
+  try{
+   const url=new URL(API+"/health-platform/search");url.searchParams.set("type","medicine");url.searchParams.set("q",query);url.searchParams.set("limit","50");
+   const response=await fetch(url,{cache:"no-store"});const payload=await response.json();
+   if(!response.ok||payload.ok!==true)throw new Error(payload.error||"Alternative search failed");
+   const parents=[...(payload.results||[])];
+   const candidateRows=[];
+   // Include the already loaded verified equivalent list as a fallback and combine it with query matches.
+   const localBrands=Array.isArray(current.alternatives)?current.alternatives:[];
+   localBrands.forEach(brand=>candidateRows.push({parent:current,brand}));
+   parents.forEach(parent=>{
+    const brands=Array.isArray(parent.alternatives)?parent.alternatives:(Array.isArray(parent.details?.brands)?parent.details.brands:[]);
+    brands.forEach(brand=>candidateRows.push({parent,brand}));
+   });
+   const unique=new Map();
+   for(const row of candidateRows){
+    const b=row.brand||{},p=row.parent||{};
+    const generic=norm(p.details?.generic?.en||p.generic_name_en||p.summary?.generic_en||p.summary?.generic||targetGeneric);
+    const strength=norm(b.strength),form=norm(b.dosage_form),manufacturer=norm(b.manufacturer_name_en);
+    if(generic!==targetGeneric||strength!==targetStrength||form!==targetForm)continue;
+    if(!manufacturer||manufacturer===targetManufacturer)continue;
+    const searchable=norm([b.brand_name_en,b.brand_name_bn,b.manufacturer_name_en,b.manufacturer_name_bn,b.manufacturer_short_name,b.company_short_name].filter(Boolean).join(" "));
+    if(!searchable.includes(norm(query)))continue;
+    const key=[norm(b.brand_name_en||b.brand_name_bn),strength,form,manufacturer].join("|");
+    if(!unique.has(key))unique.set(key,{parent:p,brand:b});
+   }
+   const matches=[...unique.values()];
+   if(!matches.length){status.textContent="No matching alternative brand was found for the same generic, strength and dosage form.";return}
+   status.textContent=matches.length+" equivalent alternative brand(s) found.";
+   matches.forEach(({parent,brand})=>{
+    const button=document.createElement("button");button.type="button";button.className="alternative-result";
+    const name=brand.brand_name_en||brand.brand_name_bn||"Brand name unavailable";
+    const info=[brand.strength,brand.dosage_form,brand.manufacturer_name_en].filter(Boolean).join(" · ");
+    button.innerHTML="<strong>"+esc(name)+"</strong><small>"+esc(info)+"</small>";
+    button.addEventListener("click",()=>{
+     const genericData=current.details?.generic||parent.details?.generic||{en:parent.generic_name_en||targetGeneric};
+     const next={...parent,entity_type:"medicine",selectedBrand:brand,details:{...(parent.details||{}),generic:genericData},summary:{...(parent.summary||{}),generic_en:genericData.en||targetGeneric,strength:brand.strength,dosage_form:brand.dosage_form}};
+     openDetailPage(next,name);
+    });
+    box.append(button);
+   });
+  }catch(error){status.textContent="Alternative search is temporarily unavailable: "+error.message}
+ });
+
  detailPage.querySelectorAll(".brand-open").forEach(button=>button.addEventListener("click",()=>{
   const brand=(current.details?.brands||current.alternatives||[])[Number(button.dataset.brandIndex)];
   if(!brand)return;
