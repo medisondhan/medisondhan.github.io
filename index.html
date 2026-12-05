@@ -330,7 +330,7 @@ form.addEventListener("submit",async e=>{
    [/\bcetirizine\b/gi,"সিটিরিজিন"],[/\bmetformin\b/gi,"মেটফরমিন"],[/\bibuprofen\b/gi,"আইবুপ্রোফেন"]
   ];
   const aliasQuery=aliases.reduce((v,[pattern,word])=>v.replace(pattern,word),q);
-  const queries=[...new Set([q,aliasQuery])];
+  const queries=[...new Set([q,aliasQuery,...(selectedType==="medicine"&&/নাপা/.test(q)?["Napa"]:[])])];
   const batches=await Promise.all(queries.map(async term=>{
    const params=new URLSearchParams({q:term,limit:"20"});if(selectedType)params.set("type",selectedType);if(selectedFacilityType)params.set("facility_type",selectedFacilityType);
    const res=await fetch(API+"/health-platform/search?"+params);const data=await res.json();
@@ -348,6 +348,7 @@ form.addEventListener("submit",async e=>{
    const matchedBrands=results.flatMap(parent=>{
     const brands=Array.isArray(parent.alternatives)?parent.alternatives:(parent.details?.brands||[]);
     return brands.filter(brand=>{
+     if(/নাপা/.test(q))return normalizeMedicineText(brand.brand_name_en).includes("napa");
      const haystack=normalizeMedicineText([brand.brand_name_bn,brand.brand_name_en,brand.strength,brand.dosage_form,brand.manufacturer_name_bn,brand.manufacturer_name_en].filter(Boolean).join(" "));
      return queryTerms.every(term=>haystack.includes(term));
     }).map(brand=>{
