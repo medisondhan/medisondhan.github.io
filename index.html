@@ -119,20 +119,21 @@ function renderDetails(item){
   const selectedBrand=item.selectedBrand||null;
   parts.push(value("Generic",d.generic?.en||item.summary?.generic_en||item.summary?.generic));
   if(selectedBrand){
-   const genericName=d.generic?.en||item.summary?.generic_en||item.summary?.generic||"Information unavailable";
+   const genericName=d.generic?.en||item.summary?.generic_en||"Information unavailable";
    const strength=selectedBrand.strength||item.summary?.strength||"Not listed";
    const dosageForm=selectedBrand.dosage_form||item.summary?.dosage_form||"Not listed";
    const manufacturer=selectedBrand.manufacturer_name_en||"Not listed";
    const field=(...keys)=>{for(const key of keys){const v=selectedBrand[key];if(v!==null&&v!==undefined&&String(v).trim())return v}return null};
+   const englishValue=(label,v)=>'<p><strong>'+esc(label)+' :</strong> '+(v!==null&&v!==undefined&&String(v).trim()?esc(v):'<span class="unavailable">Information unavailable</span>')+'</p>';
    const accordion=(id,title,body)=>'<section class="medicine-accordion"><button type="button" class="medicine-accordion-toggle" aria-expanded="false" aria-controls="medicine-info-'+id+'">'+title+'<span aria-hidden="true">＋</span></button><div class="medicine-accordion-content" id="medicine-info-'+id+'" hidden>'+body+'</div></section>';
    parts.push('<div class="medicine-identity-card"><div class="medicine-identity-main"><span class="medicine-kicker">PRODUCT DETAILS</span><h2>'+esc(selectedBrand.brand_name_en||"Brand name unavailable")+'</h2><p><strong>Generic:</strong> '+esc(genericName)+'</p><p><strong>Strength:</strong> '+esc(strength)+'</p><p><strong>Dosage Form:</strong> '+esc(dosageForm)+'</p><p><strong>Manufacturer:</strong> '+esc(manufacturer)+'</p></div><form id="alternativeBrandSearch" class="alternative-search"><label for="alternativeBrandQuery">Find an alternative brand or company</label><div class="alternative-search-row"><input id="alternativeBrandQuery" type="search" minlength="2" maxlength="100" placeholder="Brand or company name" autocomplete="off" required><button type="submit">Search</button></div><p class="muted">Search again anytime. Results must match this product’s generic, strength and dosage form.</p></form></div><div id="alternativeSearchStatus" class="alternative-search-status" role="status" aria-live="polite">Search by brand name, manufacturer name or company abbreviation.</div><div id="alternativeSearchResults" class="alternative-search-results"></div>');
-   const adult=field("adult_dose_en","adult_dose","adult_dose_bn");
-   const child=field("child_dose_en","child_dose","child_dose_bn");
+   const adult=field("adult_dose_en");
+   const child=field("child_dose_en");
    const pregnancy=field("pregnancy_category")||"Not classified";
-   const lactation=field("pregnancy_note_en","lactation_note_en","pregnancy_note_bn");
-   const mode=field("mechanism_of_action_en","mode_of_action_en","mechanism_of_action","mechanism_of_action_bn");
-   const therapeutic=field("therapeutic_class_en","therapeutic_class","class_name_en","therapeutic_class_bn");
-   const precautions=[["Side Effects",field("side_effects_en","side_effects")],["Warnings",field("warnings_en","warnings")],["Cautions",field("cautions_en","cautions","cautions_bn")],["Contraindications",field("contraindications_en","contraindications")],["Interactions",field("interactions_en","drug_interactions_en","interactions")]].filter(x=>x[1]).map(x=>englishValue(x[0],x[1])).join("")||detailValue("Precautions",null);
+   const lactation=field("pregnancy_note_en","lactation_note_en");
+   const mode=field("mechanism_of_action_en","mode_of_action_en");
+   const therapeutic=field("therapeutic_class_en","therapeutic_class","class_name_en");
+   const precautions=[["Side Effects",field("side_effects_en","side_effects")],["Warnings",field("warnings_en","warnings")],["Cautions",field("cautions_en","cautions")],["Contraindications",field("contraindications_en","contraindications")],["Interactions",field("interactions_en","drug_interactions_en","interactions")]].filter(x=>x[1]).map(x=>englishValue(x[0],x[1])).join("")||englishValue("Precautions",null);
    const price=[englishValue("Price per unit",field("price_amount")!=null?"BDT "+field("price_amount"):null),englishValue("Pack size",field("price_pack_size")),englishValue("Pack price",field("price_pack_amount")!=null?"BDT "+field("price_pack_amount"):null),englishValue("Price last checked",field("price_checked_at"))].join("");
    parts.push(accordion("adult-dose","Adult Dose",englishValue("Adult Dose",adult)));
    parts.push(accordion("child-dose","Child Dose",englishValue("Child Dose",child)));
