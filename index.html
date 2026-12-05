@@ -78,9 +78,9 @@
 <button class="other-category" type="button" data-type="emergency_service" data-placeholder="জরুরি সেবার নাম লিখুন">🚨 জরুরি সেবা</button>
 </div>
 <div id="searchPanel" class="search-panel" hidden>
-<div class="search-heading"><div><span id="selectedIcon">🔎</span> <strong id="selectedTitle">অনুসন্ধান</strong><p id="selectedHelp" class="muted">নিচে লিখে খুঁজুন</p></div><button id="closeSearch" class="close-search" type="button" aria-label="বন্ধ করুন">✕</button></div>
-<form id="searchForm" class="searchrow"><input id="query" type="search" minlength="2" maxlength="100" placeholder="নাম লিখুন" autocomplete="off" required><button type="submit">🔎 খুঁজুন</button></form>
-<p class="muted hint">বাংলা · English · Banglish—তিনভাবেই লিখতে পারবেন।</p>
+<div class="search-heading"><div><span id="selectedIcon">🔎</span> <strong id="selectedTitle">অনুসন্ধান</strong><p id="selectedHelp" class="muted">নিচে লিখে খুঁজুন</p></div><button id="closeSearch" class="close-search" type="button" aria-label="Close search">✕</button></div>
+<form id="searchForm" class="searchrow"><input id="query" type="search" minlength="2" maxlength="100" placeholder="নাম লিখুন" autocomplete="off" required><button type="submit">Search</button></form>
+<p class="muted hint">Search in English, Bengali or Banglish.</p>
 <div id="status" class="status" role="status" aria-live="polite">অনুসন্ধানের জন্য নাম লিখুন।</div><div id="results" class="results"></div>
 </div>
 </section>
@@ -100,7 +100,7 @@ let selectedType="";let selectedFacilityType="";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const labels={doctor:"ডাক্তার খুঁজুন",facility:"হাসপাতাল ও প্রতিষ্ঠান",diagnostic_test:"ডায়াগনস্টিক পরীক্ষা",medicine:"Search Medicines",health_article:"স্বাস্থ্যতথ্য",emergency_service:"জরুরি সেবা"};
 const labelsEn={doctor:"Doctors",facility:"Hospitals and facilities",diagnostic_test:"Diagnostic tests",medicine:"Medicines",health_article:"Health information",emergency_service:"Emergency services"};
-document.querySelectorAll("[data-type]").forEach(btn=>btn.addEventListener("click",()=>{selectedType=btn.dataset.type;selectedFacilityType=btn.dataset.facilityType||"";searchPanel.hidden=false;document.body.style.overflow="hidden";document.getElementById("selectedTitle").textContent=selectedFacilityType==="diagnostic_center"?"ডায়াগনস্টিক সেন্টার খুঁজুন":(labels[selectedType]||"অনুসন্ধান");document.getElementById("selectedHelp").textContent=btn.dataset.placeholder;input.placeholder=btn.dataset.placeholder;statusBox.textContent="এখন "+(labels[selectedType]||"এই বিভাগে")+" অনুসন্ধান করুন।";resultsBox.replaceChildren();input.value="";searchPanel.scrollTop=0;input.focus()}));
+document.querySelectorAll("[data-type]").forEach(btn=>btn.addEventListener("click",()=>{selectedType=btn.dataset.type;selectedFacilityType=btn.dataset.facilityType||"";searchPanel.hidden=false;document.body.style.overflow="hidden";document.getElementById("selectedTitle").textContent=selectedFacilityType==="diagnostic_center"?"ডায়াগনস্টিক সেন্টার খুঁজুন":(labels[selectedType]||"অনুসন্ধান");document.getElementById("selectedHelp").textContent=btn.dataset.placeholder;input.placeholder=btn.dataset.placeholder;statusBox.textContent=selectedType==="medicine"?"Enter a medicine name, generic, brand or company.":"এখন "+(labels[selectedType]||"এই বিভাগে")+" অনুসন্ধান করুন।";resultsBox.replaceChildren();input.value="";searchPanel.scrollTop=0;input.focus()}));
 document.getElementById("closeSearch").addEventListener("click",()=>{searchPanel.hidden=true;document.body.style.overflow="";resultsBox.replaceChildren()});
 function detailValue(label,value){return '<p><strong>'+esc(label)+' :</strong> '+(value!==null&&value!==undefined&&String(value).trim()?esc(value):'<span class="unavailable">তথ্য পাওয়া যায়নি</span>')+'</p>'}
 function renderDetails(item){
@@ -299,7 +299,7 @@ async function openDetailPage(item,title){
 function closeDetailPage(){detailPage.hidden=true;detailPage.replaceChildren();topHeader.hidden=false;directory.hidden=false;quickSection.hidden=false;safetyNotice.hidden=false;footer.hidden=false;document.body.style.overflow="";window.scrollTo({top:directory.offsetTop,behavior:"smooth"})}
 form.addEventListener("submit",async e=>{
  e.preventDefault();const q=input.value.trim();if(q.length<2)return;
- statusBox.textContent="অনুসন্ধান করা হচ্ছে…";resultsBox.replaceChildren();
+ statusBox.textContent=selectedType==="medicine"?"Searching medicines…":"অনুসন্ধান করা হচ্ছে…";resultsBox.replaceChildren();
  try{
   // Search using the original query plus common Bengali/Banglish equivalents.
   const aliases=[
@@ -372,7 +372,7 @@ form.addEventListener("submit",async e=>{
    if(expandable){const nameButton=card.querySelector(".result-name");nameButton.addEventListener("click",()=>openDetailPage(item,title))}
    if(selectedType==="medicine"&&item.selectedBrand){const alt=document.createElement("button");alt.type="button";alt.className="alternative-action";alt.textContent="↔ একই জেনেরিকের বিকল্প ব্র্যান্ড দেখুন";alt.addEventListener("click",()=>{const genericName=item.generic_name_bn||item.generic_name_en||item.details?.generic?.bn||item.details?.generic?.en||"একই জেনেরিকের ব্র্যান্ড";const genericItem={...item,selectedBrand:null,display_bn:genericName,display_en:item.generic_name_en||item.details?.generic?.en||"",details:{...(item.details||{}),brands:item.alternatives||item.details?.brands||[]}};openDetailPage(genericItem,genericName)});card.append(alt)}
    resultsBox.append(card);
-  } }catch(err){statusBox.textContent=err instanceof TypeError?"সংযোগ/CORS সমস্যা: "+err.message:"সার্ভার ত্রুটি: "+err.message;console.error("MediSondhan search failure:",err)}
+  } }catch(err){statusBox.textContent=selectedType==="medicine"?"Search service error: "+err.message:(err instanceof TypeError?"সংযোগ/CORS সমস্যা: "+err.message:"সার্ভার ত্রুটি: "+err.message);console.error("MediSondhan search failure:",err)}
 });
 </script>
 <script>
