@@ -76,7 +76,7 @@
 .medicine-result-meta small,.medicine-result-meta strong{display:block}
 .medicine-result-meta strong{margin-top:3px;font-size:12px;line-height:1.45;color:#365564;overflow-wrap:anywhere}
 @media(max-width:680px){.medicine-identity-card{grid-template-columns:1fr;padding:14px}.medicine-fact-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.medicine-result-meta{grid-template-columns:repeat(2,minmax(0,1fr))}}
-</style>
+\n/* Shared DIMS-style detail experience for doctors, diagnostics and facilities */\n.category-identity-card{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(270px,.8fr);gap:18px;padding:20px;border:1px solid #d6e8e7;border-radius:18px;background:linear-gradient(135deg,#f5fbfa,#fff);box-shadow:0 8px 24px #123e500c;margin-bottom:18px}.category-kicker{font-size:11px;letter-spacing:.12em;font-weight:900;color:#168b83}.category-identity-main h2{font-size:clamp(23px,3vw,32px);margin:7px 0 14px;color:#17354a}.category-fact-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.category-fact{min-width:0;padding:10px 12px;border:1px solid #e1ecec;border-radius:11px;background:#fff}.category-fact small,.category-fact strong{display:block}.category-fact small{font-size:10px;letter-spacing:.07em;font-weight:850;color:#71858e}.category-fact strong{margin-top:4px;color:#244b5a;font-size:13px;line-height:1.45;overflow-wrap:anywhere}.category-context-search{padding:14px;border:1px solid #dce8ec;border-radius:14px;background:#fff}.category-context-search label{display:block;font-weight:850;font-size:13px;margin-bottom:10px;color:#17354a}.category-context-row{display:flex;gap:8px}.category-context-row input{min-width:0;flex:1;padding:12px;border:1px solid #bdcfd8;border-radius:10px;font:inherit}.category-context-row button{border:0;border-radius:10px;padding:0 17px;background:#087f83;color:#fff;font:inherit;font-weight:850;cursor:pointer}.category-context-search .muted{font-size:11px;margin:9px 0}.category-context-results{display:grid;gap:7px;margin-top:8px;font-size:12px;color:#607582}.category-context-result{width:100%;text-align:left;padding:11px;border:1px solid #dce8ec;border-radius:10px;background:#fff;color:#17354a;cursor:pointer;font:inherit}.category-context-result strong,.category-context-result small{display:block}.category-context-result small{margin-top:3px;color:#667b88}.category-accordion{padding:12px 15px;background:#fff;border:1px solid #e0ebed;border-radius:11px;margin:9px 0}.category-accordion summary{cursor:pointer;font-weight:850;color:#245b64}.category-accordion>*:not(summary){margin-top:10px}@media(max-width:680px){.category-identity-card{grid-template-columns:1fr;padding:14px}.category-context-row{flex-direction:column}.category-context-row button{padding:12px}.category-fact-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}\n</style>
 </head>
 <body>
 <header class="top"><div class="wrap"><nav class="nav"><a class="brand-link" href="/" aria-label="MediSondhan হোম"><img class="brand-logo" src="/assets/medisondhan-logo.svg?v=3" alt="MediSondhan — মেডি সন্ধান" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="brand-fallback" hidden>MediSondhan · মেডিসন্ধান</span></a><span class="badge">প্রাথমিক সংস্করণ</span></nav><section class="hero"><h1>স্বাস্থ্যসেবার সকল তথ্য,<br><span>এখন একই প্লাটফর্মে</span></h1><p>বাংলাদেশে হাসপাতাল, চিকিৎসক, ডায়াগনস্টিক পরীক্ষা ও ওষুধের তথ্য সহজে খুঁজুন। বাংলা, English অথবা Banglish—আপনার সুবিধামতো লিখুন।</p></section></div></header>
@@ -194,6 +194,51 @@ function renderDetails(item){
  return '<div class="detail-panel"><h4>বিস্তারিত তথ্য</h4>'+parts.join("")+'</div>';
 }
 
+function enhanceCategoryDetail(item,title){
+ const type=item.entity_type;
+ const config={
+  doctor:{kicker:"DOCTOR PROFILE",searchLabel:"Find by specialty, disease or hospital",placeholder:"Specialty, disease or hospital",types:["doctor"],facts:[["SPECIALTY",item.summary?.specialty||item.summary?.specialties||item.details?.specialties],["QUALIFICATION",item.summary?.degrees||item.summary?.degrees_en||item.details?.degrees],["WORKPLACE",item.summary?.workplace||item.details?.workplaces?.bn||item.details?.workplaces?.en],["LOCATION",item.summary?.district||item.summary?.area]]},
+  facility:{kicker:"HOSPITAL & INSTITUTION",searchLabel:"Find a department, service or related institution",placeholder:"Department, service or institution",types:["facility"],facts:[["TYPE",item.summary?.facility_type||item.summary?.type],["LOCATION",item.summary?.district||item.summary?.area],["ADDRESS",item.details?.address?.bn||item.details?.address?.en],["CONTACT",Array.isArray(item.details?.phones)?item.details.phones.map(x=>typeof x==="string"?x:x.phone||x.number).filter(Boolean).join(", "):""]]},
+  diagnostic_test:{kicker:"DIAGNOSTIC INFORMATION",searchLabel:"Find a test or a centre offering this test",placeholder:"Test name or diagnostic centre",types:["diagnostic_test","facility"],facts:[["SAMPLE",item.summary?.sample_type||item.details?.sample_type_bn],["PRICE",item.details?.price?.amount!=null?(item.details.price.currency||"BDT")+" "+item.details.price.amount:null],["REPORT TIME",item.details?.report_time_bn],["CATEGORY",item.summary?.category]]}
+ }[type];
+ if(!config)return;
+ const facts=config.facts.map(([label,val])=>'<div class="category-fact"><small>'+esc(label)+'</small><strong>'+esc(Array.isArray(val)?val.join(" · "):val||"Information unavailable")+'</strong></div>').join("");
+ const body=document.getElementById("detailBody"),panel=body.querySelector(".detail-panel");
+ if(panel){
+  panel.querySelectorAll(":scope > section").forEach((section,i)=>{
+   const titleNode=section.querySelector("h4");if(!titleNode)return;
+   const titleText=titleNode.textContent;const details=document.createElement("details");details.className="category-accordion";
+   const summary=document.createElement("summary");summary.textContent=titleText;details.appendChild(summary);
+   [...section.children].filter(x=>x!==titleNode).forEach(x=>details.appendChild(x));
+   section.replaceWith(details);
+  });
+ }
+ const hero=document.createElement("section");hero.className="category-identity-card";
+ hero.innerHTML='<div class="category-identity-main"><span class="category-kicker">'+esc(config.kicker)+'</span><h2>'+esc(title)+'</h2><div class="category-fact-grid">'+facts+'</div></div><form class="category-context-search"><label>'+esc(config.searchLabel)+'</label><div class="category-context-row"><input type="search" minlength="2" maxlength="100" placeholder="'+esc(config.placeholder)+'" required><button type="submit">Search</button></div><p class="muted">You can search again at any time.</p><div class="category-context-results" role="status" aria-live="polite"></div></form>';
+ body.prepend(hero);
+ const form=hero.querySelector("form"),input=form.querySelector("input"),results=hero.querySelector(".category-context-results");
+ form.addEventListener("submit",async event=>{
+  event.preventDefault();const q=input.value.trim();if(q.length<2)return;
+  results.textContent="Searching…";
+  try{
+   const batches=await Promise.all(config.types.map(async searchType=>{
+    const url=new URL(API+"/health-platform/search");url.searchParams.set("type",searchType);url.searchParams.set("q",q);url.searchParams.set("limit","12");
+    const response=await fetch(url,{cache:"no-store"});const payload=await response.json();
+    if(!response.ok||payload.ok!==true)throw new Error(payload.error||"Search failed");
+    return payload.results||[];
+   }));
+   const rows=batches.flat();if(!rows.length){results.textContent="No matching records found.";return}
+   results.replaceChildren();rows.slice(0,12).forEach(row=>{
+    const button=document.createElement("button");button.type="button";button.className="category-context-result";
+    const name=row.display_en||row.display_bn||row.name_en||row.name_bn||row.title||"View record";
+    const meta=[row.summary?.specialty,row.summary?.district,row.summary?.generic_en].filter(Boolean).join(" · ");
+    button.innerHTML="<strong>"+esc(name)+"</strong>"+(meta?"<small>"+esc(meta)+"</small>":"");
+    button.addEventListener("click",()=>openDetailPage(row,name));results.appendChild(button);
+   });
+  }catch(error){results.textContent="Search could not be completed: "+error.message}
+ });
+}
+
 const detailPage=document.getElementById("detailPage"),directory=document.querySelector(".directory"),quickSection=document.querySelector(".quick"),safetyNotice=document.querySelector(".safety"),footer=document.querySelector(".foot"),topHeader=document.querySelector(".top");
 async function openDetailPage(item,title){
  const isDoctor=item.entity_type==="doctor";
@@ -237,6 +282,8 @@ async function openDetailPage(item,title){
  const subtitle=[current.summary?.designation_en,current.summary?.degrees_en,current.summary?.generic_en,current.summary?.strength].filter(Boolean).join(" · ");
  detailPage.querySelector(".detail-subtitle").textContent=subtitle||"";
  document.getElementById("detailBody").innerHTML=renderDetails(current);
+ if(!isMedicine)enhanceCategoryDetail(current,title);
+
  // Expand/collapse the English medicine information rows.
  detailPage.querySelectorAll(".medicine-accordion-toggle").forEach(button=>button.addEventListener("click",()=>{
   const panel=detailPage.querySelector("#"+button.getAttribute("aria-controls"));
