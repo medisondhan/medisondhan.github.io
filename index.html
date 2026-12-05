@@ -260,7 +260,7 @@ async function openDetailPage(item,title){
     const strength=norm(b.strength),form=norm(b.dosage_form),manufacturer=norm(b.manufacturer_name_en);
     if(generic!==targetGeneric||strength!==targetStrength||form!==targetForm)continue;
     if(!manufacturer||manufacturer===targetManufacturer)continue;
-    const searchable=norm([b.brand_name_en,b.brand_name_bn,b.manufacturer_name_en,b.manufacturer_name_bn,b.manufacturer_short_name,b.company_short_name].filter(Boolean).join(" "));
+    const searchable=norm([b.brand_name_en,b.brand_name_bn,b.manufacturer_name_en,b.manufacturer_name_bn,b.manufacturer_short_name,b.company_short_name,b.aliases_en_json,b.aliases_bn_json,b.aliases_banglish_json].filter(Boolean).join(" "));
     if(!searchable.includes(norm(query)))continue;
     const key=[norm(b.brand_name_en||b.brand_name_bn),strength,form,manufacturer].join("|");
     if(!unique.has(key))unique.set(key,{parent:p,brand:b});
