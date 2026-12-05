@@ -154,7 +154,7 @@ function renderDetails(item){
    }
   }else{   parts.push(englishValue("General Information",d.information_en),englishValue("Warnings",d.warnings_en));
    const brands=Array.isArray(d.brands)?d.brands:[];
-   const brandHtml=brands.length?brands.map((b,i)=>'<button type="button" class="brandrow brand-open" data-brand-index="'+i+'"><strong>'+esc(b.brand_name_en||"Brand")+' · '+esc(b.strength||"Strength not listed")+'</strong><small>'+esc(b.manufacturer_name_en||"Manufacturer not listed")+' · '+esc(b.dosage_form||"Dosage form not listed")+' · বিস্তারিত দেখুন →</small></button>').join(""):'<p class="unavailable">বিকল্প ব্র্যান্ডের তথ্য পাওয়া যায়নি।</p>';
+   const brandHtml=brands.length?brands.map((b,i)=>'<button type="button" class="brandrow brand-open" data-brand-index="'+i+'"><strong>'+esc(b.brand_name_en||"Brand")+' · '+esc(b.strength||"Strength not listed")+'</strong><small>'+esc(b.manufacturer_name_en||"Manufacturer not listed")+' · '+esc(b.dosage_form||"Dosage form not listed")+' · View details →</small></button>').join(""):'<p class="unavailable">No verified brands are currently available.</p>';
    parts.push(block("Verified brands with the same generic",brandHtml));
   }
  }else if(item.entity_type==="facility"){
