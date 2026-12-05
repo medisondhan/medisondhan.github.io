@@ -137,7 +137,15 @@ function renderDetails(item){
    if(selectedBrand.registry_match_status)parts.push(value("DGDA registry match",selectedBrand.registry_match_status));
    if(selectedBrand.source_refs_json){
     let refs=[];try{refs=JSON.parse(selectedBrand.source_refs_json)}catch{}
-    if(Array.isArray(refs)&&refs.length)parts.push(block("তথ্যসূত্র",refs.map(x=>'<p><a href="'+esc(x.url)+'" target="_blank" rel="noopener">'+esc(x.title||"Source")+'</a></p>').join("")));
+    const blockedSourceHosts=["medex.com.bd","mimsbangladesh.com","curex.bd","dimsbd.com","bdmedicines.com","medicine.info.bd","pharma.com.bd"];
+    const publicRefs=Array.isArray(refs)?refs.filter(x=>{
+     try{
+      const host=new URL(x.url).hostname.toLowerCase().replace(/^www\\./,"");
+      return !blockedSourceHosts.some(domain=>host===domain||host.endsWith("."+domain));
+     }catch{return false}
+    }):[];
+    if(publicRefs.length)parts.push(block("তথ্যসূত্র",publicRefs.map(x=>'<p><a href="'+esc(x.url)+'" target="_blank" rel="noopener">'+esc(x.title||"প্রস্তুতকারক/সরকারি নথি")+'</a></p>').join("")));
+    else if(Array.isArray(refs)&&refs.length)parts.push(block("তথ্য যাচাই",'<p>তথ্য যাচাইয়ের সহায়ক নথি MediSondhan-এর অভ্যন্তরীণ যাচাই রেকর্ডে সংরক্ষিত। এখানে প্রতিযোগী প্ল্যাটফর্মের প্রচারমূলক লিংক দেখানো হয় না। DGDA নিবন্ধন আলাদাভাবে যাচাই না হলে তা যাচাইকৃত বলে গণ্য নয়।</p>'));
    }
    parts.push(value("Warnings",d.warnings_en));
   }else{
