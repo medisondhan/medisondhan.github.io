@@ -119,7 +119,7 @@ let selectedType="";let selectedFacilityType="";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const labels={doctor:"ডাক্তার খুঁজুন",facility:"হাসপাতাল ও প্রতিষ্ঠান",diagnostic_test:"ডায়াগনস্টিক পরীক্ষা",medicine:"Search Medicines",health_article:"স্বাস্থ্যতথ্য",emergency_service:"জরুরি সেবা"};
 const labelsEn={doctor:"Doctors",facility:"Hospitals and facilities",diagnostic_test:"Diagnostic tests",medicine:"Medicines",health_article:"Health information",emergency_service:"Emergency services"};
-document.querySelectorAll("[data-type]").forEach(btn=>btn.addEventListener("click",()=>{selectedType=btn.dataset.type;selectedFacilityType=btn.dataset.facilityType||"";searchPanel.hidden=false;document.body.style.overflow="hidden";document.getElementById("selectedTitle").textContent=selectedFacilityType==="diagnostic_center"?"ডায়াগনস্টিক সেন্টার খুঁজুন":(labels[selectedType]||"অনুসন্ধান");document.getElementById("selectedHelp").textContent=btn.dataset.placeholder;input.placeholder=btn.dataset.placeholder;statusBox.textContent=selectedType==="medicine"?"Enter a medicine name, generic, brand or company.":"এখন "+(labels[selectedType]||"এই বিভাগে")+" অনুসন্ধান করুন।";resultsBox.replaceChildren();input.value="";searchPanel.scrollTop=0;input.focus()}));
+document.querySelectorAll("[data-type]").forEach(btn=>btn.addEventListener("click",()=>{selectedType=btn.dataset.type;selectedFacilityType=btn.dataset.facilityType||"";searchPanel.hidden=false;document.body.style.overflow="hidden";document.getElementById("selectedTitle").textContent=selectedType==="medicine"?"Search Medicines":(selectedFacilityType==="diagnostic_center"?"ডায়াগনস্টিক সেন্টার খুঁজুন":(labels[selectedType]||"অনুসন্ধান"));document.getElementById("selectedHelp").textContent=selectedType==="medicine"?"Search by medicine, generic, brand or manufacturer.":btn.dataset.placeholder;input.placeholder=selectedType==="medicine"?"Medicine, brand, generic or manufacturer":btn.dataset.placeholder;statusBox.textContent=selectedType==="medicine"?"Enter a medicine name, generic, brand or company.":"এখন "+(labels[selectedType]||"এই বিভাগে")+" অনুসন্ধান করুন।";resultsBox.replaceChildren();input.value="";searchPanel.scrollTop=0;input.focus()}));
 document.getElementById("closeSearch").addEventListener("click",()=>{searchPanel.hidden=true;document.body.style.overflow="";resultsBox.replaceChildren()});
 function detailValue(label,value){return '<p><strong>'+esc(label)+' :</strong> '+(value!==null&&value!==undefined&&String(value).trim()?esc(value):'<span class="unavailable">তথ্য পাওয়া যায়নি</span>')+'</p>'}
 function renderDetails(item){
@@ -403,15 +403,18 @@ form.addEventListener("submit",async e=>{
      const bnName=brand.brand_name_bn||brand.brand_name_en||"ব্র্যান্ড";
      const enName=brand.brand_name_en||"";
      const strength=brand.strength||"";
-     const displayBn=[bnName,strength].filter(Boolean).join(" · ");
-     const displayEn=[enName,strength].filter(Boolean).join(" ");
+     const displayBn=bnName;
+     const displayEn=enName;
      return {...parent,display_bn:displayBn,display_en:displayEn,selectedBrand:brand,summary:{...(parent.summary||{}),generic:parent.summary?.generic_en||parent.details?.generic?.en||parent.display_en,strength,dosage_form:brand.dosage_form||null,manufacturer:brand.manufacturer_name_bn||brand.manufacturer_name_en||null}};
     });
    });
    const seenBrands=new Set();
+   const normalizeBrandIdentity=value=>String(value??"").toLocaleLowerCase().normalize("NFKC").replace(/[®™]/g,"").replace(/\b(paracetamol|acetaminophen|caffeine|tramadol hydrochloride|tramadol|dl methionine)\b/g," ").replace(/[^a-z0-9]+/g," ").trim();
+   const normalizeStrength=value=>String(value??"").toLocaleLowerCase().normalize("NFKC").match(/[0-9]+(?:\.[0-9]+)?\s*(?:mg|mcg|μg|g|ml|iu|%)?/g)?.map(x=>x.replace(/\s+/g,""))?.join("+")||normalizeBrandIdentity(value);
    displayResults=matchedBrands.filter(item=>{
     const b=item.selectedBrand||{};
-    const key=b.id||[item.entity_id,b.brand_name_en||b.brand_name_bn,b.strength,b.dosage_form].join("|");
+    const generic=normalizeBrandIdentity(item.details?.generic?.en||item.summary?.generic_en||item.summary?.generic);
+    const key=[normalizeBrandIdentity(b.brand_name_en||b.brand_name_bn),generic,normalizeStrength(b.strength),normalizeBrandIdentity(b.dosage_form),normalizeBrandIdentity(b.manufacturer_name_en)].join("|");
     if(seenBrands.has(key))return false;
     seenBrands.add(key);return true;
    });
