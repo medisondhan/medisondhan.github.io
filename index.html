@@ -140,7 +140,7 @@ function renderDetails(item){
     const blockedSourceHosts=["medex.com.bd","mimsbangladesh.com","curex.bd","dimsbd.com","bdmedicines.com","medicine.info.bd","pharma.com.bd"];
     const publicRefs=Array.isArray(refs)?refs.filter(x=>{
      try{
-      const host=new URL(x.url).hostname.toLowerCase().replace(/^www\\./,"");
+      const host=new URL(x.url).hostname.toLowerCase();
       return !blockedSourceHosts.some(domain=>host===domain||host.endsWith("."+domain));
      }catch{return false}
     }):[];
