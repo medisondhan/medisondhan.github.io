@@ -85,3 +85,58 @@ These are product presentations identified in Bangladesh references. Each row is
 ## Publication state
 
 This document is a research baseline in the repository, not a claim that records have been inserted into Production D1 or are live on the public site. Production updates must be applied through the actual D1-backed Worker/admin write path after existing product records are inventoried and matched, so that existing records are enriched rather than duplicated.
+
+
+## Enrichment pass — 2026-12-08
+
+### Generic-level fields populated from the Bengali monograph
+
+| Field | Value |
+|---|---|
+| Therapeutic class | Non-Opioid Analgesics |
+| Indications | জ্বর এবং বিভিন্ন ধরনের হালকা থেকে মাঝারি ব্যথা; যেমন মাথা/দাঁত/কান/শরীর/মাসিক/পিঠ/অস্ত্রোপচার-পরবর্তী ব্যথা। |
+| Pharmacology | Paracetamol (acetaminophen) analgesic ও antipyretic; প্রধানত CNS-এ prostaglandin synthesis কমানোর মাধ্যমে কাজ করে বলে বিবেচিত। |
+| Dosage and administration | Form, age, weight ও clinical condition অনুযায়ী মাত্রা আলাদা। শিশুদের ক্ষেত্রে ওজনভিত্তিক চিকিৎসক/লেবেল নির্দেশনা অনুসরণ করতে হবে; একাধিক paracetamol-containing product একসঙ্গে নয়। |
+| Contraindications | Paracetamol বা formulation-এর কোনো উপাদানে hypersensitivity থাকলে ব্যবহার নিষিদ্ধ। |
+| Side effects | সাধারণত সহনীয়; বিরলভাবে rash/allergy, রক্তের উপাদানে পরিবর্তন বা pancreatitis হতে পারে। |
+| Precautions / warnings | গুরুতর hepatic/renal impairment-এ সতর্কতা; নির্ধারিত মাত্রা অতিক্রম নয়; একই সঙ্গে অন্য paracetamol-containing medicine নয়। |
+| Drug interactions | দীর্ঘমেয়াদি enzyme-inducing anticonvulsants (যেমন carbamazepine, phenytoin, phenobarbital), rifampicin এবং নিয়মিত alcohol use-এ ঝুঁকি/কার্যকারিতা পরিবর্তিত হতে পারে। |
+| Pregnancy and lactation | প্রস্তাবিত মাত্রায় ব্যবহারে প্রকাশিত তথ্য আশ্বস্তকারী; গর্ভাবস্থা/স্তন্যদানে চিকিৎসকের পরামর্শ অনুসরণ করতে হবে। |
+| Overdose information | Overdose-এ গুরুতর liver injury হতে পারে; সন্দেহ হলে লক্ষণ আসার অপেক্ষা না করে জরুরি চিকিৎসা প্রয়োজন। |
+| Storage instructions | আলো ও তাপ থেকে দূরে, শুষ্ক স্থানে; শিশুদের নাগালের বাইরে। |
+
+Clinical fields above are shared generic-level content, not brand-specific manufacturer claims. The full dose schedule and overdose management must be checked against the product leaflet and current clinical protocol before display to consumers.
+
+### Current listed identity and price snapshot
+
+MedEx's live Bangladesh catalogue was checked on 2026-12-08. The following prices are catalogue-listed unit prices, not a guarantee of current retail availability:
+
+| Brand / presentation | Manufacturer | Listed price | Identity status in this pass |
+|---|---|---:|---|
+| Napa 500 mg tablet | Beximco Pharmaceuticals PLC | ৳1.20 / tablet | Listed |
+| Ace 500 mg tablet | Square Pharmaceuticals PLC | ৳1.20 / tablet | Listed |
+| Fast 500 mg tablet | ACME Laboratories Ltd. | ৳1.20 / tablet | Listed |
+| Xcel 500 mg tablet | Advanced Chemical Industries PLC | ৳1.20 / tablet | Listed |
+| Reset 500 mg tablet | Incepta Pharmaceuticals Ltd. | ৳1.20 / tablet | Listed |
+| Renova 500 mg tablet | Opsonin Pharma Ltd. | ৳1.20 / tablet | Listed |
+| Fap 500 mg tablet | Beacon Pharmaceuticals PLC | ৳0.70 / tablet | Listed |
+| Pamix 500 mg tablet | Ziska Pharmaceuticals Ltd. | ৳0.80 / tablet | Listed |
+| Cetam 500 mg tablet | Pacific Pharmaceuticals Ltd. | ৳1.20 / tablet | Listed |
+| Qcet 500 mg tablet | OSL Pharma Limited | ৳1.20 / tablet | Listed |
+| Xpa 500 mg tablet | Aristopharma Ltd. | ৳1.20 / tablet | Listed |
+| Depol 500 mg tablet | Desh Pharmaceuticals Ltd. | তথ্য পাওয়া যায়নি | এই pass-এ MedEx-এ 500 mg identity পুনরায় নিশ্চিত হয়নি; Depol Extended 665 mg আলাদা listed product |
+| Tamino 120 mg/5 ml syrup | NIPRO JMI Pharma Ltd. | তথ্য পাওয়া যায়নি | এই pass-এ 120 mg/5 ml identity পুনরায় নিশ্চিত হয়নি; Tamino ER 665 mg-এর listing-কে syrup হিসেবে ধরা যাবে না |
+| Zerin 120 mg/5 ml syrup | Jayson Pharmaceuticals Ltd. | তথ্য পাওয়া যায়নি | এই pass-এ independent product listing পুনরায় নিশ্চিত হয়নি |
+
+### Important correction / data-quality rule
+
+Do not silently carry forward the earlier baseline's Depol 500 mg, Tamino syrup, or Zerin syrup identity as verified. They remain pending source confirmation. A brand's extended-release 665 mg presentation is not interchangeable with a 500 mg immediate-release tablet or a 120 mg/5 ml liquid.
+
+### Publication status
+
+This pass enriches the repository research record only. It does not update Production D1, does not change live verification flags, and does not claim that the public search now displays these fields. The Worker/D1 write path and existing live record IDs still need to be confirmed before safe upsert publication.
+
+### Sources checked
+
+- MedEx Bengali Paracetamol monograph and brand catalogue (checked 2026-12-08): https://medex.com.bd/generics/860/paracetamol/bn
+- MedEx English Paracetamol brand catalogue: https://medex.com.bd/generics/860/paracetamol/brand-names
