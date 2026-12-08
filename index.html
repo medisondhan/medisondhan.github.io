@@ -165,6 +165,27 @@ function renderDetails(item){
    parts.push(accordion("price","Price",price));
    parts.push(englishValue("DGDA Registration Number",field("registration_number")));
    parts.push(englishValue("DGDA Registry Match",field("registry_match_status")));
+   parts.push(block("১৮টি বাধ্যতামূলক ওষুধ-তথ্য",
+    englishValue("Brand name",field("brand_name_en"))+
+    englishValue("Manufacturer",field("manufacturer_name_en"))+
+    englishValue("Strength",field("strength"))+
+    englishValue("Dosage form",field("dosage_form"))+
+    englishValue("Route",field("route_en"))+
+    englishValue("Indications",field("indications_en"))+
+    englishValue("Approved uses",field("approved_uses_en"))+
+    englishValue("Mechanism of action",field("mechanism_of_action_en"))+
+    englishValue("Therapeutic class",field("therapeutic_class_en"))+
+    englishValue("Adult dose",adult)+
+    englishValue("Child dose",child)+
+    englishValue("Side effects",field("side_effects_en"))+
+    englishValue("Contraindications",field("contraindications_en"))+
+    englishValue("Warnings",field("warnings_en"))+
+    englishValue("Interactions",field("interactions_en"))+
+    englishValue("Pregnancy information",field("pregnancy_note_en"))+
+    englishValue("Storage",field("storage_en"))+
+    englishValue("Overdose management",field("overdose_management_en"))
+   ));
+   parts.push('<p class="safety">⚠️ সতর্কতা: রেজিস্টার্ড চিকিৎসকের পরামর্শ ব্যতীত ওষুধ সেবন করবেন না।</p>');
    if(selectedBrand.source_refs_json){
     let refs=[];try{refs=JSON.parse(selectedBrand.source_refs_json)}catch{}
     const blockedSourceHosts=["medex.com.bd","mimsbangladesh.com","curex.bd","dimsbd.com","bdmedicines.com","medicine.info.bd","pharma.com.bd"];
@@ -250,6 +271,21 @@ async function openDetailPage(item,title){
  topHeader.hidden=true;directory.hidden=true;quickSection.hidden=true;safetyNotice.hidden=true;footer.hidden=true;detailPage.hidden=false;document.body.style.overflow="hidden";detailPage.scrollTop=0;
  document.getElementById("detailBack").addEventListener("click",closeDetailPage);
  let current=item;
+ if(isMedicine){
+  try{
+   const u=new URL(API+"/health-platform/detail");u.searchParams.set("type","medicine");u.searchParams.set("id",item.entity_id);
+   const response=await fetch(u,{cache:"no-store"}),payload=await response.json();
+   if(!response.ok||!payload.ok)throw new Error(payload.error||"ওষুধের বিস্তারিত তথ্য পাওয়া যায়নি");
+   const record=payload.record||{};
+   const brands=Array.isArray(record.verified_brands)?record.verified_brands:[];
+   const selectedId=item.selectedBrand?.id;
+   const selected=brands.find(b=>selectedId&&b.id===selectedId)||brands.find(b=>(b.brand_name_en||"").toLowerCase()===(item.selectedBrand?.brand_name_en||"").toLowerCase()&&b.strength===item.selectedBrand?.strength)||item.selectedBrand;
+   current={...item,details:{...(item.details||{}),generic:{bn:record.generic_name_bn,en:record.generic_name_en},information_bn:record.general_information_bn,information_en:record.general_information_en,warnings_bn:record.warnings_bn,warnings_en:record.warnings_en},selectedBrand:selected,alternatives:brands};
+  }catch(error){
+   document.getElementById("detailBody").innerHTML='<div class="detail-panel"><p class="unavailable">ওষুধের বিস্তারিত তথ্য লোড করা যায়নি: '+esc(error.message)+'</p><p>অনুগ্রহ করে কিছুক্ষণ পর আবার চেষ্টা করুন।</p></div>';
+   return;
+  }
+ }
  if(isDoctor){
   try{
    const u=new URL(API+"/health-platform/detail");u.searchParams.set("type","doctor");u.searchParams.set("id",item.entity_id);
