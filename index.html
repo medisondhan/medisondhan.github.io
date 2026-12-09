@@ -149,19 +149,19 @@ function renderDetails(item){
    const accordion=(id,title,body)=>'<section class="medicine-accordion"><button type="button" class="medicine-accordion-toggle" aria-expanded="false" aria-controls="medicine-info-'+id+'">'+title+'<span aria-hidden="true">＋</span></button><div class="medicine-accordion-content" id="medicine-info-'+id+'" hidden>'+body+'</div></section>';
    parts.push('<div class="medicine-identity-card"><div class="medicine-identity-main"><span class="medicine-kicker">PRODUCT DETAILS</span><h2>'+esc(selectedBrand.brand_name_en||"Brand name unavailable")+'</h2><div class="medicine-fact-grid"><div class="medicine-fact"><small>GENERIC</small><strong>'+esc(genericName)+'</strong></div><div class="medicine-fact"><small>STRENGTH</small><strong>'+esc(strength)+'</strong></div><div class="medicine-fact"><small>DOSAGE FORM</small><strong>'+esc(dosageForm)+'</strong></div><div class="medicine-fact"><small>MANUFACTURER</small><strong>'+esc(manufacturer)+'</strong></div></div></div><form id="alternativeBrandSearch" class="alternative-search"><label for="alternativeBrandQuery">Find an alternative brand or company</label><div class="alternative-search-row"><input id="alternativeBrandQuery" type="search" minlength="2" maxlength="100" placeholder="Brand or company name" autocomplete="off" required><button type="submit">Search</button></div><p class="muted">Search again anytime. Results must match this product’s generic, strength and dosage form.</p></form></div><div id="alternativeSearchStatus" class="alternative-search-status" role="status" aria-live="polite">Search by brand name, manufacturer name or company abbreviation.</div><div id="alternativeSearchResults" class="alternative-search-results"></div>');
    const profileFields=[
-    ["route","সেবনের পথ",field("route_en","route")],
+    ["route","Route of Administration",field("route_en","route")],
     ["indications","Indications",field("indications_en","indications","approved_uses_en","approved_uses")],
-    ["mechanism","কাজ করার পদ্ধতি",field("mechanism_of_action_en","mode_of_action_en")],
-    ["therapeutic-class","থেরাপিউটিক শ্রেণি",field("therapeutic_class_en","therapeutic_class","class_name_en")],
-    ["adult-dose","প্রাপ্তবয়স্কদের ডোজ",field("adult_dose_en")],
-    ["child-dose","শিশুদের ডোজ",field("child_dose_en")],
-    ["side-effects","পার্শ্বপ্রতিক্রিয়া",field("side_effects_en","side_effects")],
-    ["contraindications","যেসব ক্ষেত্রে ব্যবহার অনুচিত",field("contraindications_en","contraindications")],
-    ["warnings","বিশেষ সতর্কবার্তা",field("warnings_en","warnings","cautions_en","cautions")],
-    ["interactions","অন্যান্য ওষুধের সঙ্গে প্রতিক্রিয়া",field("interactions_en","drug_interactions_en","interactions")],
-    ["pregnancy","গর্ভাবস্থায় ব্যবহার",field("pregnancy_note_en","lactation_note_en")],
-    ["storage","সংরক্ষণ পদ্ধতি",field("storage_en")],
-    ["overdose","অতিরিক্ত মাত্রা গ্রহণে করণীয়",field("overdose_management_en")]
+    ["mechanism","Mechanism of Action",field("mechanism_of_action_en","mode_of_action_en")],
+    ["therapeutic-class","Therapeutic Class",field("therapeutic_class_en","therapeutic_class","class_name_en")],
+    ["adult-dose","Adult Dosage",field("adult_dose_en")],
+    ["child-dose","Paediatric Dosage",field("child_dose_en")],
+    ["side-effects","Side Effects",field("side_effects_en","side_effects")],
+    ["contraindications","Contraindications",field("contraindications_en","contraindications")],
+    ["warnings","Warnings and Precautions",field("warnings_en","warnings","cautions_en","cautions")],
+    ["interactions","Drug Interactions",field("interactions_en","drug_interactions_en","interactions")],
+    ["pregnancy","Pregnancy and Breastfeeding",field("pregnancy_note_en","lactation_note_en")],
+    ["storage","Storage",field("storage_en")],
+    ["overdose","Overdose Management",field("overdose_management_en")]
    ];
    for(const [key,label,content] of profileFields){
     if(content)parts.push(accordion("profile-"+key,label,englishValue(label,content)));
@@ -174,7 +174,7 @@ function renderDetails(item){
    ].filter(Boolean).join("");
    if(priceParts)parts.push(accordion("profile-price","Price",priceParts));
    parts.push(englishValue("DGDA Registration Number",field("registration_number")));
-   parts.push('<p class="safety">⚠️ সতর্কতা: রেজিস্টার্ড চিকিৎসকের পরামর্শ ব্যতীত ওষুধ সেবন করবেন না।</p>');
+   parts.push('<p class="safety">⚠️ Warning: Do not use this medicine without the advice of a registered physician.</p>');
    if(selectedBrand.source_refs_json){
     let refs=[];try{refs=JSON.parse(selectedBrand.source_refs_json)}catch{}
     const blockedSourceHosts=["medex.com.bd","mimsbangladesh.com","curex.bd","dimsbd.com","bdmedicines.com","medicine.info.bd","pharma.com.bd"];
