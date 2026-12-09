@@ -13,8 +13,12 @@ function showProductProfile(b){
  let out="<h3>PRODUCT INFORMATION</h3><div class='profile-buttons'>";
  for(const [key,label] of productProfileFields){
   const value=b[key];
-  if(value===null||value===undefined||String(value).trim()==="")continue;
-  out+="<details class='profile-item'><summary>"+esc(label)+"</summary><div class='profile-value'>"+esc(value)+"</div></details>";
+  const display=value===null||value===undefined||String(value).trim()===""
+    ?"তথ্য বর্তমানে উপলব্ধ নয়।"
+    :(typeof value==="object"
+      ?Object.entries(value).filter(([,v])=>v!==null&&v!==undefined&&String(v).trim()!=="").map(([k,v])=>({warnings:"Warnings",precautions:"Precautions",section:"Clinical guidance",pregnancy:"Pregnancy",breastfeeding:"Breastfeeding"}[k]||k)+": "+(typeof v==="object"?JSON.stringify(v,null,2):String(v))).join("\n\n")
+      :String(value));
+  out+="<details class='profile-item'><summary>"+esc(label)+"</summary><div class='profile-value'>"+esc(display)+"</div></details>";
  }
  const money=value=>value===null||value===undefined||String(value).trim()===""?null:"৳"+Number(value).toLocaleString("en-BD",{maximumFractionDigits:2});
  const priceParts=[];
