@@ -37,5 +37,5 @@ if(type==="medicine"){
 }else{
  for(const [k,v] of Object.entries(r)){if(k==="id"||k==="verified_brands")continue;html+=show(labels[k]||k,v)}
 }
-root.innerHTML=html||"No additional details are available for this record."
+root.innerHTML=html||"No additional details are available for this record."}catch(e){root.textContent="Failed to load details: "+e.message}})();
 </script></body></html>
