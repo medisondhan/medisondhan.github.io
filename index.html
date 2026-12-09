@@ -173,7 +173,7 @@ function renderDetails(item){
     field("price_checked_at")?englishValue("Price last checked",field("price_checked_at")):""
    ].filter(Boolean).join("");
    if(priceParts)parts.push(accordion("profile-price","Price",priceParts));
-   parts.push(englishValue("DGDA Registration Number",field("registration_number")));
+   if(field("registration_number"))parts.push(englishValue("DGDA Registration Number",field("registration_number")));
    parts.push('<p class="safety">⚠️ Warning: Do not use this medicine without the advice of a registered physician.</p>');
    if(selectedBrand.source_refs_json){
     let refs=[];try{refs=JSON.parse(selectedBrand.source_refs_json)}catch{}
@@ -203,7 +203,7 @@ function renderDetails(item){
   parts.push(value("পরীক্ষার বিবরণ",d.description?.bn||d.description?.en),value("কেন করা হয়",d.clinical_purpose_bn),value("নমুনা",d.sample_type_bn),value("পরীক্ষার প্রস্তুতি",d.preparation?.bn||d.preparation?.en),value("ফলাফল বোঝার প্রেক্ষাপট",d.result_context_bn),value("রেফারেন্স রেঞ্জ",d.reference_range_bn),value("মূল্য",d.price?(d.price.min!=null&&d.price.max!=null?d.price.min+"–"+d.price.max+" "+d.price.currency:(d.price.amount!=null?d.price.amount+" "+d.price.currency:"মূল্য সংগ্রহাধীন")):"মূল্য সংগ্রহাধীন"),value("মূল্যের তথ্যসূত্র",d.price?.source),value("মূল্য যাচাইয়ের তারিখ",d.price?.checked_at),value("রিপোর্ট পাওয়ার সময়",d.report_time_bn));
   parts.push('<p class="muted">রেফারেন্স রেঞ্জ ল্যাব, পরীক্ষাপদ্ধতি, বয়স ও অন্যান্য প্রেক্ষাপটে ভিন্ন হতে পারে। এটি একা রোগ নির্ণয় করে না।</p>');
  }
- return '<div class="detail-panel"><h4>বিস্তারিত তথ্য</h4>'+parts.join("")+'</div>';
+ return '<div class="detail-panel"><h4>'+(item.entity_type==="medicine"?"PRODUCT INFORMATION":"বিস্তারিত তথ্য")+'</h4>'+parts.join("")+'</div>';
 }
 
 async function loadDiagnosticPriceList(item,title){
@@ -294,7 +294,11 @@ async function openDetailPage(item,title){
    const record=payload.record||{};
    const brands=Array.isArray(record.verified_brands)?record.verified_brands:[];
    const selectedId=item.selectedBrand?.id;
-   const selected=brands.find(b=>selectedId&&b.id===selectedId)||brands.find(b=>(b.brand_name_en||"").toLowerCase()===(item.selectedBrand?.brand_name_en||"").toLowerCase()&&b.strength===item.selectedBrand?.strength)||item.selectedBrand;
+   const normBrand=v=>String(v??"").toLowerCase().normalize("NFKC").replace(/[^a-z0-9]+/g," ").trim();
+   const selected=brands.find(b=>selectedId!=null&&String(b.id)===String(selectedId))
+    ||brands.find(b=>normBrand(b.brand_name_en)===normBrand(item.selectedBrand?.brand_name_en)&&normBrand(b.strength)===normBrand(item.selectedBrand?.strength)&&normBrand(b.dosage_form)===normBrand(item.selectedBrand?.dosage_form))
+    ||brands.find(b=>normBrand(b.brand_name_en)===normBrand(item.selectedBrand?.brand_name_en)&&normBrand(b.strength)===normBrand(item.selectedBrand?.strength))
+    ||item.selectedBrand;
    current={...item,details:{...(item.details||{}),generic:{bn:record.generic_name_bn,en:record.generic_name_en},information_bn:record.general_information_bn,information_en:record.general_information_en,warnings_bn:record.warnings_bn,warnings_en:record.warnings_en},selectedBrand:selected,alternatives:brands};
   }catch(error){
    document.getElementById("detailBody").innerHTML='<div class="detail-panel"><p class="unavailable">ওষুধের বিস্তারিত তথ্য লোড করা যায়নি: '+esc(error.message)+'</p><p>অনুগ্রহ করে কিছুক্ষণ পর আবার চেষ্টা করুন।</p></div>';
