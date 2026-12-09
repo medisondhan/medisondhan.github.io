@@ -156,35 +156,30 @@ function renderDetails(item){
    const therapeutic=field("therapeutic_class_en","therapeutic_class","class_name_en");
    const precautions=[["Side Effects",field("side_effects_en","side_effects")],["Warnings",field("warnings_en","warnings")],["Cautions",field("cautions_en","cautions")],["Contraindications",field("contraindications_en","contraindications")],["Interactions",field("interactions_en","drug_interactions_en","interactions")]].filter(x=>x[1]).map(x=>englishValue(x[0],x[1])).join("")||englishValue("Precautions",null);
    const price=[englishValue("Price per unit",field("price_amount")!=null?"BDT "+field("price_amount"):null),englishValue("Pack size",field("price_pack_size")),englishValue("Pack price",field("price_pack_amount")!=null?"BDT "+field("price_pack_amount"):null),englishValue("Price last checked",field("price_checked_at"))].join("");
-   parts.push(accordion("adult-dose","Adult Dose",englishValue("Adult Dose",adult)));
-   parts.push(accordion("child-dose","Child Dose",englishValue("Child Dose",child)));
-   parts.push(accordion("pregnancy","Pregnancy & Lactation",englishValue("Pregnancy Category",pregnancy)+englishValue("Pregnancy & Lactation Information",lactation)));
-   parts.push(accordion("mode-action","Mode of Action",englishValue("Mode of Action",mode)));
-   parts.push(accordion("therapeutic-class","Therapeutic Class",englishValue("Therapeutic Class",therapeutic)));
-   parts.push(accordion("precautions","Precautions",precautions));
-   parts.push(accordion("price","Price",price));
+   const profile18=[
+    ["brand-name","ব্র্যান্ডের নাম","brand_name_en"],
+    ["manufacturer","প্রস্তুতকারক","manufacturer_name_en"],
+    ["strength","শক্তি","strength"],
+    ["dosage-form","ওষুধের ধরন","dosage_form"],
+    ["route","সেবনের পথ","route_en"],
+    ["indications","ব্যবহারের নির্দেশনা","indications_en"],
+    ["approved-uses","অনুমোদিত ব্যবহার","approved_uses_en"],
+    ["mechanism","কাজ করার পদ্ধতি","mechanism_of_action_en"],
+    ["therapeutic-class","থেরাপিউটিক শ্রেণি","therapeutic_class_en"],
+    ["adult-dose","প্রাপ্তবয়স্কদের ডোজ","adult_dose_en"],
+    ["child-dose","শিশুদের ডোজ","child_dose_en"],
+    ["side-effects","পার্শ্বপ্রতিক্রিয়া","side_effects_en"],
+    ["contraindications","যেসব ক্ষেত্রে ব্যবহার অনুচিত","contraindications_en"],
+    ["warnings","বিশেষ সতর্কবার্তা","warnings_en"],
+    ["interactions","অন্যান্য ওষুধের সঙ্গে প্রতিক্রিয়া","interactions_en"],
+    ["pregnancy","গর্ভাবস্থায় ব্যবহার","pregnancy_note_en"],
+    ["storage","সংরক্ষণ পদ্ধতি","storage_en"],
+    ["overdose","অতিরিক্ত মাত্রা গ্রহণে করণীয়","overdose_management_en"]
+   ];
+   for(const [key,label,fieldName] of profile18){
+    parts.push(accordion("profile-"+key,label,englishValue(label,field(fieldName))));
+   }
    parts.push(englishValue("DGDA Registration Number",field("registration_number")));
-   parts.push(englishValue("DGDA Registry Match",field("registry_match_status")));
-   parts.push(block("১৮টি বাধ্যতামূলক ওষুধ-তথ্য",
-    englishValue("Brand name",field("brand_name_en"))+
-    englishValue("Manufacturer",field("manufacturer_name_en"))+
-    englishValue("Strength",field("strength"))+
-    englishValue("Dosage form",field("dosage_form"))+
-    englishValue("Route",field("route_en"))+
-    englishValue("Indications",field("indications_en"))+
-    englishValue("Approved uses",field("approved_uses_en"))+
-    englishValue("Mechanism of action",field("mechanism_of_action_en"))+
-    englishValue("Therapeutic class",field("therapeutic_class_en"))+
-    englishValue("Adult dose",adult)+
-    englishValue("Child dose",child)+
-    englishValue("Side effects",field("side_effects_en"))+
-    englishValue("Contraindications",field("contraindications_en"))+
-    englishValue("Warnings",field("warnings_en"))+
-    englishValue("Interactions",field("interactions_en"))+
-    englishValue("Pregnancy information",field("pregnancy_note_en"))+
-    englishValue("Storage",field("storage_en"))+
-    englishValue("Overdose management",field("overdose_management_en"))
-   ));
    parts.push('<p class="safety">⚠️ সতর্কতা: রেজিস্টার্ড চিকিৎসকের পরামর্শ ব্যতীত ওষুধ সেবন করবেন না।</p>');
    if(selectedBrand.source_refs_json){
     let refs=[];try{refs=JSON.parse(selectedBrand.source_refs_json)}catch{}
