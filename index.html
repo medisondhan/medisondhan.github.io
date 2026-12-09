@@ -217,7 +217,7 @@ function renderDetails(item){
  return '<div class="detail-panel"><h4>বিস্তারিত তথ্য</h4>'+parts.join("")+'</div>';
 }
 
-async function loadDiagnosticPriceList(){
+async function loadDiagnosticPriceList(item,title){
  const body=document.getElementById("detailBody");
  if(!body||body.querySelector("#diagnosticPriceList"))return;
  const panel=body.querySelector(".detail-panel");
@@ -225,19 +225,23 @@ async function loadDiagnosticPriceList(){
  const section=document.createElement("section");
  section.id="diagnosticPriceList";
  section.className="detail-panel diagnostic-price-panel";
- section.innerHTML='<h3>পরীক্ষার মূল্যতালিকা</h3><p class="muted">মেডিসন্ধানে সংরক্ষিত ১২০টি পরীক্ষার প্রকাশিত মূল্যসীমা। মূল্য প্রতিষ্ঠান ও শাখাভেদে পরিবর্তিত হতে পারে; পরীক্ষা করানোর আগে সংশ্লিষ্ট কেন্দ্রে নিশ্চিত করুন।</p><input class="diagnostic-price-search" type="search" placeholder="পরীক্ষার নাম লিখে খুঁজুন…" aria-label="মূল্যতালিকায় পরীক্ষা খুঁজুন"><div class="diagnostic-price-scroll"><table class="diagnostic-price-table"><thead><tr><th>পরীক্ষার নাম</th><th>প্রকাশিত মূল্যসীমা (৳)</th></tr></thead><tbody><tr><td colspan="2">মূল্যতালিকা লোড হচ্ছে…</td></tr></tbody></table></div><p class="muted diagnostic-price-count" aria-live="polite"></p><p class="muted">মূল্যতথ্য বিভিন্ন প্রকাশিত অনলাইন মূল্যতালিকা থেকে সংগৃহীত; এটি সব প্রতিষ্ঠানের বর্তমান কাউন্টার-রেট নয়।</p>';
+ section.innerHTML='<h3>এই পরীক্ষার প্রকাশিত মূল্যসীমা</h3><p class="muted">মূল্য প্রতিষ্ঠান ও শাখাভেদে পরিবর্তিত হতে পারে; পরীক্ষা করানোর আগে সংশ্লিষ্ট কেন্দ্রে নিশ্চিত করুন।</p><div class="diagnostic-price-scroll"><table class="diagnostic-price-table"><thead><tr><th>পরীক্ষার নাম</th><th>প্রকাশিত মূল্যসীমা (৳)</th></tr></thead><tbody><tr><td colspan="2">মূল্যতথ্য লোড হচ্ছে…</td></tr></tbody></table></div><p class="muted">মূল্যতথ্য বিভিন্ন প্রকাশিত অনলাইন মূল্যতালিকা থেকে সংগৃহীত; এটি সব প্রতিষ্ঠানের বর্তমান কাউন্টার-রেট নয়।</p>';
  panel.insertAdjacentElement("afterend",section);
- const search=section.querySelector("input"),tbody=section.querySelector("tbody"),count=section.querySelector(".diagnostic-price-count");
+ const tbody=section.querySelector("tbody");
  try{
   const response=await fetch("/diagnostic-tests.html?prices="+Date.now(),{cache:"no-store"});
   if(!response.ok)throw new Error("মূল্যতালিকা পাওয়া যায়নি");
   const html=await response.text(),doc=new DOMParser().parseFromString(html,"text/html");
-  const rows=[...doc.querySelectorAll("#prices tbody tr,#comparison tbody tr")];
-  if(!rows.length)throw new Error("মূল্যতালিকায় কোনো তথ্য পাওয়া যায়নি");
-  tbody.replaceChildren(...rows.map(row=>{const tr=document.createElement("tr");[...row.cells].slice(0,2).forEach(cell=>{const td=document.createElement("td");td.textContent=cell.textContent.trim();tr.appendChild(td)});return tr}));
-  const update=()=>{const q=search.value.trim().toLocaleLowerCase();let visible=0;[...tbody.rows].forEach(row=>{const match=row.cells[0].textContent.toLocaleLowerCase().includes(q);row.hidden=!match;if(match)visible++});count.textContent=visible+"টি পরীক্ষা দেখানো হচ্ছে";};
-  search.addEventListener("input",update);update();
- }catch(error){tbody.innerHTML='<tr><td colspan="2">মূল্যতালিকা এখন লোড করা যাচ্ছে না।</td></tr>';count.textContent=error.message}
+  const normalize=s=>(s||"").toLocaleLowerCase().replace(/\(([^)]*)\)/g," $1 ").replace(/[^\p{L}\p{N}]+/gu," ").trim().replace(/\s+/g," ");
+  const names=[title,item?.display_en,item?.name_en,item?.name,item?.summary?.name_en].filter(Boolean);
+  const keys=new Set(names.flatMap(name=>[normalize(name),...[...String(name).matchAll(/\(([^)]*)\)/g)].map(match=>normalize(match[1]))]).filter(Boolean));
+  const rows=[...doc.querySelectorAll("#prices tbody tr")];
+  const matched=rows.find(row=>keys.has(normalize(row.cells[0]?.textContent||"")));
+  if(!matched){tbody.innerHTML='<tr><td colspan="2">এই পরীক্ষার মূল্যতথ্য এখনো সংগ্রহাধীন।</td></tr>';return;}
+  const tr=document.createElement("tr");
+  [matched.cells[0],matched.cells[1]].forEach(cell=>{const td=document.createElement("td");td.textContent=cell.textContent.trim();tr.appendChild(td)});
+  tbody.replaceChildren(tr);
+ }catch(error){tbody.innerHTML='<tr><td colspan="2">এই পরীক্ষার মূল্যতথ্য এখন লোড করা যাচ্ছে না।</td></tr>'}
 }
 function enhanceCategoryDetail(item,title){
  const type=item.entity_type;
@@ -343,7 +347,7 @@ async function openDetailPage(item,title){
  detailPage.querySelector(".detail-subtitle").textContent=subtitle||"";
  document.getElementById("detailBody").innerHTML=renderDetails(current);
  if(!isMedicine)enhanceCategoryDetail(current,title);
- if(current.entity_type==="diagnostic_test")loadDiagnosticPriceList();
+ if(current.entity_type==="diagnostic_test")loadDiagnosticPriceList(current,title);
 
  // Expand/collapse the English medicine information rows.
  detailPage.querySelectorAll(".medicine-accordion-toggle").forEach(button=>button.addEventListener("click",()=>{
