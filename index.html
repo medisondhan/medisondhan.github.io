@@ -290,7 +290,7 @@ async function openDetailPage(item,title){
  let current=item;
  if(isMedicine){
   try{
-   const u=new URL(API+"/health-platform/detail");u.searchParams.set("type","medicine");u.searchParams.set("id",item.entity_id);
+   const u=new URL(API+"/health-platform/detail");u.searchParams.set("type","medicine");u.searchParams.set("id",item.entity_id);if(item.selectedBrand?.id)u.searchParams.set("brand_id",item.selectedBrand.id);
    const response=await fetch(u,{cache:"no-store"}),payload=await response.json();
    if(!response.ok||!payload.ok)throw new Error(payload.error||"ওষুধের বিস্তারিত তথ্য পাওয়া যায়নি");
    const record=payload.record||{};
@@ -301,7 +301,7 @@ async function openDetailPage(item,title){
     ||brands.find(b=>normBrand(b.brand_name_en)===normBrand(item.selectedBrand?.brand_name_en)&&normBrand(b.strength)===normBrand(item.selectedBrand?.strength)&&normBrand(b.dosage_form)===normBrand(item.selectedBrand?.dosage_form))
     ||brands.find(b=>normBrand(b.brand_name_en)===normBrand(item.selectedBrand?.brand_name_en)&&normBrand(b.strength)===normBrand(item.selectedBrand?.strength))
     ||item.selectedBrand;
-   current={...item,details:{...(item.details||{}),generic:{bn:record.generic_name_bn,en:record.generic_name_en},information_bn:record.general_information_bn,information_en:record.general_information_en,warnings_bn:record.warnings_bn,warnings_en:record.warnings_en},selectedBrand:selected,alternatives:brands};
+   current={...item,details:{...(item.details||{}),generic:{bn:record.generic_name_bn,en:record.generic_name_en},information_bn:record.general_information_bn,information_en:record.general_information_en,warnings_bn:record.warnings_bn,warnings_en:record.warnings_en},selectedBrand:selected,alternatives:[]};
   }catch(error){
    document.getElementById("detailBody").innerHTML='<div class="detail-panel"><p class="unavailable">ওষুধের বিস্তারিত তথ্য লোড করা যায়নি: '+esc(error.message)+'</p><p>অনুগ্রহ করে কিছুক্ষণ পর আবার চেষ্টা করুন।</p></div>';
    return;
