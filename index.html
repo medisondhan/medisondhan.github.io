@@ -172,7 +172,9 @@ function renderDetails(item){
     field("price_pack_amount")!=null?englishValue("Pack price","BDT "+field("price_pack_amount")):"",
     field("price_checked_at")?englishValue("Price last checked",field("price_checked_at")):""
    ].filter(Boolean).join("");
-   if(priceParts)parts.push(accordion("profile-price","Price",priceParts));
+   // The Price control is mandatory for every medicine brand, even when
+   // no verified price has been supplied yet. Never invent a price.
+   parts.push(accordion("profile-price","Price",priceParts||'<p>Price information is currently unavailable.</p>'));
    if(field("registration_number"))parts.push(englishValue("DGDA Registration Number",field("registration_number")));
    parts.push('<p class="safety">⚠️ Warning: Do not use this medicine without the advice of a registered physician.</p>');
    if(selectedBrand.source_refs_json){
@@ -435,16 +437,18 @@ form.addEventListener("submit",async e=>{
    [/\bcetirizine\b/gi,"সিটিরিজিন"],[/\bmetformin\b/gi,"মেটফরমিন"],[/\bibuprofen\b/gi,"আইবুপ্রোফেন"]
   ];
   const aliasQuery=aliases.reduce((v,[pattern,word])=>v.replace(pattern,word),q);
-  const queries=[...new Set([q,aliasQuery,...(selectedType==="medicine"&&/নাপা/.test(q)?["Napa"]:[])])];
-  const batches=await Promise.all(queries.map(async term=>{
+  const searchTerm=async term=>{
    const params=new URLSearchParams({q:term,limit:"20"});if(selectedType)params.set("type",selectedType);if(selectedFacilityType)params.set("facility_type",selectedFacilityType);
-   const res=await fetch(API+"/health-platform/search?"+params);const data=await res.json();
+   const res=await fetch(API+"/health-platform/search?"+params,{cache:"no-store"});const data=await res.json();
    if(!res.ok||data.ok!==true)throw new Error((data.error||"Search failed")+" (HTTP "+res.status+")");
    return data.results||[];
-  }));
-  const merged=new Map();
-  batches.flat().forEach(item=>{const key=item.entity_id||item.id||[item.entity_type,item.display_en,item.display_bn].join("|");if(!merged.has(key))merged.set(key,item)});
-  const results=[...merged.values()];
+  };
+  // One request for the normal path; only try the Bengali/Banglish alias
+  // when the original query returns nothing. This avoids duplicate heavy
+  // database searches for the common case.
+  let results=await searchTerm(q);
+  if(!results.length&&aliasQuery!==q)results=await searchTerm(aliasQuery);
+  if(!results.length&&selectedType==="medicine"&&/নাপা/.test(q))results=await searchTerm("Napa");
   if(!results.length){statusBox.textContent="এই অনুসন্ধানে কোনো তথ্য পাওয়া যায়নি। বানান পরিবর্তন করে আবার চেষ্টা করুন।";return}
   let displayResults=results;
   if(selectedType==="medicine"){
