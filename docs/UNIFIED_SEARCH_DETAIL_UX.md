@@ -26,9 +26,9 @@ Never fabricate chamber, hours, phone, degrees, or BMDC verification. Distinguis
 
 ### B. Medicines
 Summary: brand, generic, strength, dosage form, manufacturer, and sourced price where available.
-Details: brand/generic, strength, form, manufacturer, price, adult dose, child dose, use/indication, side effects, cautions, and registration/registry-match information where available.
+Details: brand/generic, strength, form, manufacturer, and exactly 14 mandatory medicine profile buttons: Route of Administration, Indications, Mechanism of Action, Therapeutic Class, Adult Dosage, Paediatric Dosage, Side Effects, Contraindications, Warnings and Precautions, Drug Interactions, Pregnancy and Breastfeeding, Storage, Overdose Management, and Price. Price button must always appear, showing sourced product/strength/form/pack price, source and checked date, or an explicit unavailable state.
 Medicine detail search supports generic name and alternate spellings, brand, and manufacturer/company; relevant same-generic brands can be selected for details without another request when included in the response.
-Never invent price, dosage, indication, adverse effects, or regulatory status. Child dose requires a trustworthy source and necessary age/weight/concentration/form context. Missing fields display “তথ্য পাওয়া যায়নি”. Medical content is not a prescription.
+Never invent price, dosage, indication, adverse effects, or regulatory status. Child dose requires a trustworthy source and necessary age/weight/concentration/form context. Missing fields display “তথ্য পাওয়া যায়নি”. Medical content is not a prescription. Every medicine detail view must display the exact Bengali warning: “রেজিস্টার্ড চিকিৎসকের পরামর্শ ব্যতীত কোন ওষুধ সেবন করবেন না”.
 
 ### C. Diagnostic centres / facilities
 Summary: facility name, type, district/area, and short service/location cue.
