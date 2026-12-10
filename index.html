@@ -164,7 +164,7 @@ function renderDetails(item){
     ["overdose","Overdose Management",field("overdose_management_en")]
    ];
    for(const [key,label,content] of profileFields){
-    if(content)parts.push(accordion("profile-"+key,label,englishValue(label,content)));
+    parts.push(accordion("profile-"+key,label,content?englishValue(label,content):'<p>Information is currently unavailable.</p>'));
    }
    const priceParts=[
     field("price_amount")!=null?englishValue("Price per unit","BDT "+field("price_amount")):"",
