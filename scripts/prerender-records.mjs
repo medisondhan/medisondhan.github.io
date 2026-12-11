@@ -68,7 +68,8 @@ function render(type, id, record) {
   if (type === "doctor" && record.degrees_en) entity.hasCredential = record.degrees_en;
   if (type === "facility" && record.address_en) entity.address = record.address_en;
   if (type === "diagnostic_test" && record.description_en) entity.description = record.description_en;
-  const graph = { "@context":"https://schema.org", "@type":"WebPage", name:name + " | " + titleFor[type] + " | MediSondhan", description, url:canonical, mainEntity:entity };
+  const graph = { "@context":"https://schema.org", "@type":"WebPage", name:name + " | " + titleFor[type] + " | MediSondhan", description, url:canonical };
+  // Do not emit Drug as Product structured data: Google requires offers, review, or aggregateRating for Product rich results. MediSondhan does not fabricate these values.
   let body = "";
   if (type === "medicine") {
     body += field("Generic Name", record.generic_name_en || record.generic_name_bn);
@@ -98,20 +99,13 @@ function renderBrandPage(genericId, generic, brand, brandId) {
   const title = brandName + (brand.strength ? " " + brand.strength : "") + " | " + genericName + " | MediSondhan";
   const canonical = SITE + "/records/medicine/" + encodeURIComponent(genericId) + "/brands/" + encodeURIComponent(brandId) + "/";
   const description = (brandName + " — " + (brand.strength || "") + " " + (brand.dosage_form || "medicine") + ", " + genericName + " on MediSondhan.").replace(/\s+/g," ").trim().slice(0,155);
+  // Keep this as WebPage structured data. A Drug/Product rich-result item without offers, review, or aggregateRating is invalid in Google Search Console.
   const graph = {
     "@context":"https://schema.org",
     "@type":"WebPage",
     name:title,
     description,
-    url:canonical,
-    mainEntity:{
-      "@type":"Drug",
-      name:brandName,
-      identifier:brandId,
-      activeIngredient:genericName,
-      dosageForm:brand.dosage_form || undefined,
-      manufacturer:brand.manufacturer_name_en || brand.manufacturer_name_bn || undefined
-    }
+    url:canonical
   };
   const body = '<p><a href="' + esc(SITE + "/records/medicine/" + encodeURIComponent(genericId) + "/") + '">View all verified brands of ' + esc(genericName) + '</a></p>' +
     '<p class="notice">Do not use this medicine without the advice of a registered physician.</p>' +
