@@ -31,7 +31,7 @@ function showProductProfile(b){
  if(unit)priceParts.push("Unit Price: "+unit);
  if(pack)priceParts.push("Pack Price: "+pack+(b.price_pack_size?" ("+b.price_pack_size+")":""));
  else if(b.price_pack_size)priceParts.push("Pack Size: "+b.price_pack_size);
- if(b.price_source)priceParts.push("Source: "+b.price_source);
+ // Price provenance remains internal; do not display source names publicly.
  if(b.price_checked_at)priceParts.push("Last Checked: "+b.price_checked_at);
  const priceDisplay=priceParts.length?priceParts.join("\n"):"মূল্য পাওয়া যায়নি। Price information is currently unavailable.";
  out+="<details class='profile-item'><summary>Price (মূল্য)</summary><div class='profile-value'>"+esc(priceDisplay)+"</div></details>";
