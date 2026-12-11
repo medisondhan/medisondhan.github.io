@@ -91,6 +91,39 @@ function render(type, id, record) {
     '<header class="top"><a href="' + SITE + '/">← MediSondhan Home</a><h1>' + esc(name) + '</h1><div>Verified Health Catalogue · MediSondhan</div></header>' +
     '<main class="wrap"><article class="panel">' + (body || "<p>No additional details are available.</p>") + '</article></main></body></html>';
 }
+function renderBrandPage(genericId, generic, brand, brandId) {
+  const genericName = generic.generic_name_en || generic.generic_name_bn || "Medicine";
+  const brandName = brand.brand_name_en || brand.brand_name_bn || genericName;
+  const title = brandName + (brand.strength ? " " + brand.strength : "") + " | " + genericName + " | MediSondhan";
+  const canonical = SITE + "/records/medicine/" + encodeURIComponent(genericId) + "/brands/" + encodeURIComponent(brandId) + "/";
+  const description = (brandName + " — " + (brand.strength || "") + " " + (brand.dosage_form || "medicine") + ", " + genericName + " on MediSondhan.").replace(/\\s+/g," ").trim().slice(0,155);
+  const graph = {
+    "@context":"https://schema.org",
+    "@type":"WebPage",
+    name:title,
+    description,
+    url:canonical,
+    mainEntity:{
+      "@type":"Drug",
+      name:brandName,
+      identifier:brandId,
+      activeIngredient:genericName,
+      dosageForm:brand.dosage_form || undefined,
+      manufacturer:brand.manufacturer_name_en || brand.manufacturer_name_bn || undefined
+    }
+  };
+  const body = '<p><a href="' + esc(SITE + "/records/medicine/" + encodeURIComponent(genericId) + "/") + '">View all verified brands of ' + esc(genericName) + '</a></p>' +
+    '<p class="notice">Do not use this medicine without the advice of a registered physician.</p>' +
+    brandHtml(brand);
+  return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+    '<title>' + esc(title) + '</title><meta name="description" content="' + esc(description) + '">' +
+    '<link rel="canonical" href="' + esc(canonical) + '"><meta name="robots" content="index,follow">' +
+    '<script type="application/ld+json">' + JSON.stringify(graph).replace(/</g,"\\\\u003c") + '</script>' +
+    '<style>body{margin:0;background:#f2f7f8;color:#17354a;font:16px/1.7 system-ui,sans-serif}.top{background:linear-gradient(125deg,#084d5c,#087f83,#23679a);color:white;padding:28px max(18px,calc((100% - 900px)/2))}.top a{color:white}.wrap{max-width:900px;margin:24px auto;padding:0 16px}.panel{background:white;border-radius:16px;padding:24px}.brand{border:1px solid #dce8ec;border-radius:12px;padding:14px;margin:14px 0}.brand h2{margin-top:0}.profiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.profiles details{border:1px solid #d6e6e9;border-radius:10px;background:#f7fbfb}.profiles summary{padding:10px;cursor:pointer;font-weight:700;color:#176b6c}.profiles details div{padding:10px;white-space:pre-wrap;overflow-wrap:anywhere;border-top:1px solid #e3edef}.notice{background:#fff3e8;padding:12px;border-radius:8px;font-weight:700}@media(max-width:600px){.panel{padding:16px}.profiles{grid-template-columns:1fr}}</style></head><body>' +
+    '<header class="top"><a href="' + SITE + '/">← MediSondhan Home</a><h1>' + esc(title) + '</h1><div>Verified Health Catalogue · MediSondhan</div></header>' +
+    '<main class="wrap"><article class="panel">' + body + '</article></main></body></html>';
+}
+
 async function getJson(url) {
   const response = await fetch(url, { headers:{ "Accept":"application/json", "Cache-Control":"no-cache" } });
   if (!response.ok) throw new Error("HTTP " + response.status + " for " + url);
@@ -118,6 +151,18 @@ for (let offset = 0; offset < urls.length; offset += 8) {
     await fs.mkdir(path.dirname(relative), { recursive:true });
     await fs.writeFile(relative, render(type, id, payload.record), "utf8");
     sitemapUrls.push(SITE + "/records/" + type + "/" + encodeURIComponent(id) + "/");
+    if (type === "medicine") {
+      const seenBrandIds = new Set();
+      for (const brand of (payload.record.verified_brands || [])) {
+        const brandId = String(brand.id || "").trim();
+        if (!brandId || seenBrandIds.has(brandId)) continue;
+        seenBrandIds.add(brandId);
+        const brandRelative = path.join("records", "medicine", id, "brands", brandId, "index.html");
+        await fs.mkdir(path.dirname(brandRelative), { recursive:true });
+        await fs.writeFile(brandRelative, renderBrandPage(id, payload.record, brand, brandId), "utf8");
+        sitemapUrls.push(SITE + "/records/medicine/" + encodeURIComponent(id) + "/brands/" + encodeURIComponent(brandId) + "/");
+      }
+    }
     completed++;
   }));
   console.log("Prerendered " + completed + "/" + urls.length);
