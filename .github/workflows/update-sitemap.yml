@@ -1,11 +1,12 @@
-name: Update MediSondhan sitemap
-# Rebuilds the public sitemap from verified records; database access is read-only.
+name: Update MediSondhan sitemap and prerendered records
+# Read-only production API access; publishes static HTML for verified records.
 
 on:
   push:
     branches: [main]
     paths:
       - ".github/workflows/update-sitemap.yml"
+      - "scripts/prerender-records.mjs"
   workflow_dispatch:
   schedule:
     - cron: "17 2 * * *"
@@ -26,61 +27,19 @@ jobs:
         with:
           ref: main
 
-      - name: Generate sitemap from verified production records
+      - name: Prerender verified records and generate sitemap
         env:
-          SITEMAP_SOURCE: https://sjp-website-api.shahjalalpramanik-bpl.workers.dev/health-platform/sitemap-records
-        run: |
-          node <<'NODE'
-          const fs = require("node:fs");
-          const basePages = [
-            "https://medisondhan.github.io/",
-            "https://medisondhan.github.io/hospitals.html",
-            "https://medisondhan.github.io/doctors.html",
-            "https://medisondhan.github.io/diagnostic-tests.html",
-            "https://medisondhan.github.io/medicines.html"
-          ];
-          (async () => {
-            const response = await fetch(process.env.SITEMAP_SOURCE, {
-              headers: { Origin: "https://medisondhan.github.io", "Cache-Control": "no-cache" }
-            });
-            if (!response.ok) throw new Error("Sitemap source HTTP " + response.status + ": " + (await response.text()).slice(0, 500));
-            const data = await response.json();
-            if (data.ok !== true || !Array.isArray(data.urls) || !Number.isInteger(data.total)) {
-              throw new Error("Sitemap source returned an invalid payload");
-            }
-            if (data.total !== data.urls.length || data.total > 50000) {
-              throw new Error("Sitemap URL count mismatch or exceeds the 50,000 URL limit");
-            }
-            const unique = [...new Set(data.urls)];
-            if (unique.length !== data.urls.length) throw new Error("Duplicate record URLs detected");
-            for (const value of unique) {
-              const url = new URL(value);
-              if (url.origin !== "https://medisondhan.github.io" || url.pathname !== "/record.html" ||
-                  !["doctor", "facility", "diagnostic_test", "medicine"].includes(url.searchParams.get("type")) ||
-                  !url.searchParams.get("id")) {
-                throw new Error("Unexpected or non-canonical sitemap URL: " + value);
-              }
-            }
-            const urls = [...basePages, ...unique];
-            const xmlEscape = value => value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&apos;");
-            const xml = '<?xml version="1.0" encoding="UTF-8"?>\n' +
-              '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-              urls.map(value => "  <url><loc>" + xmlEscape(value) + "</loc></url>").join("\n") +
-              "\n</urlset>\n";
-            fs.writeFileSync("sitemap.xml", xml);
-            console.log("Verified record counts: " + JSON.stringify(data.counts));
-            console.log("Base pages: " + basePages.length + "; record pages: " + data.total + "; total sitemap URLs: " + urls.length);
-          })().catch(error => { console.error(error); process.exit(1); });
-          NODE
+          MEDISONDHAN_API: https://sjp-website-api.shahjalalpramanik-bpl.workers.dev
+        run: node scripts/prerender-records.mjs
 
-      - name: Commit sitemap only when changed
+      - name: Commit generated HTML and sitemap only when changed
         run: |
-          if git diff --quiet -- sitemap.xml; then
-            echo "Sitemap is already up to date."
-            exit 0
-          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add sitemap.xml
-          git commit -m "Refresh sitemap with verified MediSondhan records"
+          git add sitemap.xml records/
+          if git diff --cached --quiet; then
+            echo "Prerendered pages and sitemap are already up to date."
+            exit 0
+          fi
+          git commit -m "Prerender verified MediSondhan records and refresh sitemap"
           git push
