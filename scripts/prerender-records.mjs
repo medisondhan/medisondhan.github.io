@@ -1,0 +1,129 @@
+import fs from "node:fs/promises";
+import path from "node:path";
+
+const API = process.env.MEDISONDHAN_API || "https://sjp-website-api.shahjalalpramanik-bpl.workers.dev";
+const SITE = "https://medisondhan.github.io";
+const types = new Set(["doctor", "facility", "diagnostic_test", "medicine"]);
+const basePages = ["", "hospitals.html", "doctors.html", "diagnostic-tests.html", "medicines.html"].map(p => SITE + "/" + p);
+const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+const titleFor = { doctor:"Doctor Details", facility:"Hospital & Healthcare Facility Details", diagnostic_test:"Diagnostic Test Details", medicine:"Medicine Details" };
+const labels = {
+  name_bn:"নাম", name_en:"Name", generic_name_bn:"Generic Name", generic_name_en:"Generic Name",
+  degrees_bn:"Degrees", degrees_en:"Degrees", specialties_json:"Specialties", workplace_ids_json:"Workplaces",
+  chamber_locations_json:"Chamber Locations", appointment_phone_public:"Appointment Phone",
+  facility_type:"Facility Type", address_bn:"ঠিকানা", address_en:"Address", area:"Area", city:"City",
+  district:"District", phone_public_json:"Contact Numbers", website:"Website", services_json:"Services",
+  opening_hours_json:"Opening Hours", description_bn:"বিবরণ", description_en:"Description",
+  preparation_bn:"পরীক্ষার প্রস্তুতি", preparation_en:"Preparation", price_amount:"Price",
+  price_min_amount:"Minimum Price", price_max_amount:"Maximum Price", currency:"Currency",
+  sample_type_bn:"Sample Type", clinical_purpose_bn:"Clinical Purpose", result_context_bn:"Result Context",
+  reference_range_bn:"Reference Range", report_time_bn:"Report Time", dosage_form:"Dosage Form",
+  strength:"Strength", general_information_en:"General Information", warnings_en:"Warnings"
+};
+const profileFields = [
+  ["route_en","Route of Administration"],["indications_en","Indications"],["mechanism_of_action_en","Mechanism of Action"],
+  ["therapeutic_class_en","Therapeutic Class"],["adult_dose_en","Adult Dosage"],["child_dose_en","Paediatric Dosage"],
+  ["side_effects_en","Side Effects"],["contraindications_en","Contraindications"],["warnings_en","Warnings and Precautions"],
+  ["interactions_en","Drug Interactions"],["pregnancy_note_en","Pregnancy and Breastfeeding"],["storage_en","Storage"],
+  ["overdose_management_en","Overdose Management"]
+];
+function valueText(value) {
+  if (value == null || value === "") return "";
+  if (typeof value === "object") return Object.entries(value).filter(([,v]) => v != null && v !== "").map(([k,v]) => k + ": " + (typeof v === "object" ? JSON.stringify(v) : v)).join("\n");
+  return String(value);
+}
+function field(label, value) {
+  const text = valueText(value);
+  return text ? '<section class="field"><h2>' + esc(label) + '</h2><p>' + esc(text) + '</p></section>' : "";
+}
+function brandHtml(brand) {
+  const heading = brand.brand_name_en || brand.brand_name_bn || "Verified brand";
+  let html = '<article class="brand"><h2>' + esc(heading) + '</h2>';
+  html += field("Manufacturer", brand.manufacturer_name_en || brand.manufacturer_name_bn);
+  html += field("Strength", brand.strength) + field("Dosage Form", brand.dosage_form);
+  html += '<div class="profiles">';
+  for (const [key, label] of profileFields) html += '<details><summary>' + esc(label) + '</summary><div>' + esc(valueText(brand[key]) || "Information currently unavailable.") + '</div></details>';
+  const prices = [];
+  if (brand.price_min_amount != null || brand.price_max_amount != null) {
+    const min = brand.price_min_amount == null ? null : "৳" + Number(brand.price_min_amount).toLocaleString("en-BD");
+    const max = brand.price_max_amount == null ? null : "৳" + Number(brand.price_max_amount).toLocaleString("en-BD");
+    prices.push("Price: " + (min && max && min !== max ? min + "–" + max : (min || max)));
+  } else if (brand.price_amount != null) prices.push("Price: ৳" + Number(brand.price_amount).toLocaleString("en-BD"));
+  if (brand.price_pack_amount != null) prices.push("Pack Price: ৳" + Number(brand.price_pack_amount).toLocaleString("en-BD") + (brand.price_pack_size ? " (" + brand.price_pack_size + ")" : ""));
+  else if (brand.price_pack_size) prices.push("Pack Size: " + brand.price_pack_size);
+  html += '<details><summary>Price</summary><div>' + esc(prices.join("\n") || "Price information is currently unavailable.") + '</div></details></div></article>';
+  return html;
+}
+function render(type, id, record) {
+  const name = record.generic_name_en || record.name_en || record.name_bn || record.generic_name_bn || titleFor[type];
+  const canonical = SITE + "/records/" + type + "/" + encodeURIComponent(id) + "/";
+  const description = (name + " — verified healthcare information on MediSondhan.").slice(0, 155);
+  const schemaType = { medicine:"Drug", doctor:"Physician", facility:"MedicalOrganization", diagnostic_test:"MedicalTest" }[type];
+  const entity = { "@type":schemaType, name, identifier:id };
+  if (type === "medicine") {
+    if (record.generic_name_en) entity.activeIngredient = record.generic_name_en;
+    if (record.dosage_form) entity.dosageForm = record.dosage_form;
+  }
+  if (type === "doctor" && record.degrees_en) entity.hasCredential = record.degrees_en;
+  if (type === "facility" && record.address_en) entity.address = record.address_en;
+  if (type === "diagnostic_test" && record.description_en) entity.description = record.description_en;
+  const graph = { "@context":"https://schema.org", "@type":"WebPage", name:name + " | " + titleFor[type] + " | MediSondhan", description, url:canonical, mainEntity:entity };
+  let body = "";
+  if (type === "medicine") {
+    body += field("Generic Name", record.generic_name_en || record.generic_name_bn);
+    body += field("Dosage Form", record.dosage_form) + field("Strength", record.strength);
+    body += field("General Information", record.general_information_en);
+    body += field("Warnings", record.warnings_en);
+    const brands = record.verified_brands || [];
+    body += '<h2>Verified Brands (' + brands.length + ')</h2>' + brands.map(brandHtml).join("");
+    body = '<p class="notice">Do not use this medicine without the advice of a registered physician.</p>' + body;
+  } else {
+    for (const [key, val] of Object.entries(record)) {
+      if (["id","verified_brands","last_verified_at"].includes(key) || /source|citation|reference_url|reference_name/i.test(key)) continue;
+      body += field(labels[key] || key.replaceAll("_"," "), val);
+    }
+  }
+  return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+    '<title>' + esc(name + " | " + titleFor[type] + " | MediSondhan") + '</title><meta name="description" content="' + esc(description) + '">' +
+    '<link rel="canonical" href="' + esc(canonical) + '"><meta name="robots" content="index,follow">' +
+    '<script type="application/ld+json">' + JSON.stringify(graph).replace(/</g,"\\u003c") + '</script>' +
+    '<style>body{margin:0;background:#f2f7f8;color:#17354a;font:16px/1.7 system-ui,sans-serif}.top{background:linear-gradient(125deg,#084d5c,#087f83,#23679a);color:white;padding:28px max(18px,calc((100% - 900px)/2))}.top a{color:white}.wrap{max-width:900px;margin:24px auto;padding:0 16px}.panel{background:white;border-radius:16px;padding:24px}.field{padding:10px 0;border-bottom:1px solid #e5edef}.field h2{font-size:15px;color:#617987;margin:0}.field p{white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0}.brand{border:1px solid #dce8ec;border-radius:12px;padding:14px;margin:14px 0}.brand h2{margin-top:0}.profiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.profiles details{border:1px solid #d6e6e9;border-radius:10px;background:#f7fbfb}.profiles summary{padding:10px;cursor:pointer;font-weight:700;color:#176b6c}.profiles details div{padding:10px;white-space:pre-wrap;overflow-wrap:anywhere;border-top:1px solid #e3edef}.notice{background:#fff3e8;padding:12px;border-radius:8px;font-weight:700}@media(max-width:600px){.panel{padding:16px}.profiles{grid-template-columns:1fr}}</style></head><body>' +
+    '<header class="top"><a href="' + SITE + '/">← MediSondhan Home</a><h1>' + esc(name) + '</h1><div>Verified Health Catalogue · MediSondhan</div></header>' +
+    '<main class="wrap"><article class="panel">' + (body || "<p>No additional details are available.</p>") + '</article></main></body></html>';
+}
+async function getJson(url) {
+  const response = await fetch(url, { headers:{ "Accept":"application/json", "Cache-Control":"no-cache" } });
+  if (!response.ok) throw new Error("HTTP " + response.status + " for " + url);
+  return response.json();
+}
+const source = await getJson(API + "/health-platform/sitemap-records");
+if (source.ok !== true || !Array.isArray(source.urls) || source.total !== source.urls.length || source.total > 50000) throw new Error("Invalid sitemap source payload");
+const urls = [...new Set(source.urls)];
+if (urls.length !== source.urls.length) throw new Error("Duplicate source URLs");
+const sitemapUrls = [...basePages];
+let completed = 0;
+for (let offset = 0; offset < urls.length; offset += 8) {
+  const batch = urls.slice(offset, offset + 8);
+  await Promise.all(batch.map(async sourceUrl => {
+    const parsed = new URL(sourceUrl);
+    const type = parsed.searchParams.get("type");
+    const id = parsed.searchParams.get("id");
+    if (parsed.origin !== SITE || parsed.pathname !== "/record.html" || !types.has(type) || !id) throw new Error("Unexpected sitemap URL: " + sourceUrl);
+    const detailUrl = new URL(API + "/health-platform/detail");
+    detailUrl.searchParams.set("type", type);
+    detailUrl.searchParams.set("id", id);
+    const payload = await getJson(detailUrl);
+    if (payload.ok !== true || !payload.record || String(payload.record.id) !== id) throw new Error("Invalid detail payload for " + type + "/" + id);
+    const relative = path.join("records", type, id, "index.html");
+    await fs.mkdir(path.dirname(relative), { recursive:true });
+    await fs.writeFile(relative, render(type, id, payload.record), "utf8");
+    sitemapUrls.push(SITE + "/records/" + type + "/" + encodeURIComponent(id) + "/");
+    completed++;
+  }));
+  console.log("Prerendered " + completed + "/" + urls.length);
+}
+const xmlEscape = value => value.replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&apos;");
+const xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+  sitemapUrls.map(value => "  <url><loc>" + xmlEscape(value) + "</loc></url>").join("\n") + "\n</urlset>\n";
+await fs.writeFile("sitemap.xml", xml, "utf8");
+console.log("Sitemap complete: " + sitemapUrls.length + " URLs; verified records: " + completed + "; source counts: " + JSON.stringify(source.counts));
