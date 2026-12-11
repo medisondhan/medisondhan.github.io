@@ -37,7 +37,41 @@ function showProductProfile(b){
  out+="<details class='profile-item'><summary>Price (মূল্য)</summary><div class='profile-value'>"+esc(priceDisplay)+"</div></details>";
  return out+"</div>";
 }
-(async()=>{if(!titleMap[type]||!id){root.textContent="সঠিক রেকর্ড পাওয়া যায়নি।";return}document.title=titleMap[type]+" | MediSondhan";document.getElementById("title").textContent=titleMap[type];try{const u=new URL(API+"/health-platform/detail");u.searchParams.set("type",type);u.searchParams.set("id",id);const res=await fetch(u,{cache:"no-store"}),data=await res.json();if(!res.ok||!data.ok)throw Error(data.error||"তথ্য পাওয়া যায়নি");const r=data.record;let html="";
+function setRecordSeo(record){
+ const name=record.generic_name_en||record.name_en||record.name_bn||record.generic_name_bn||titleMap[type];
+ const canonicalUrl=new URL(location.pathname,location.origin);
+ canonicalUrl.searchParams.set("type",type);
+ canonicalUrl.searchParams.set("id",id);
+ let canonical=document.querySelector('link[rel="canonical"]');
+ if(!canonical){canonical=document.createElement("link");canonical.rel="canonical";document.head.appendChild(canonical)}
+ canonical.href=canonicalUrl.href;
+ let description=document.querySelector('meta[name="description"]');
+ if(!description){description=document.createElement("meta");description.name="description";document.head.appendChild(description)}
+ description.content=(name+" সম্পর্কে বিস্তারিত তথ্য, যাচাইকৃত তথ্য ও প্রযোজ্য মূল্য দেখুন MediSondhan-এ।").slice(0,155);
+ document.title=name+" | "+titleMap[type]+" | MediSondhan";
+ document.getElementById("title").textContent=name;
+ const schemaType={medicine:"Drug",doctor:"Physician",facility:"MedicalOrganization",diagnostic_test:"MedicalTest"}[type]||"Thing";
+ const entity={"@type":schemaType,"name":name,"identifier":id};
+ if(type==="medicine"){
+  if(record.generic_name_en)entity.activeIngredient=record.generic_name_en;
+  if(record.dosage_form)entity.dosageForm=record.dosage_form;
+  if(record.strength)entity.description="Strength: "+record.strength;
+ }else if(type==="doctor"){
+  if(record.degrees_en)entity.hasCredential=record.degrees_en;
+  if(record.specialties_json)entity.knowsAbout=record.specialties_json;
+ }else if(type==="facility"){
+  if(record.address_en)entity.address=record.address_en;
+  if(record.district)entity.areaServed=record.district;
+ }else if(type==="diagnostic_test"){
+  if(record.description_en)entity.description=record.description_en;
+  if(record.preparation_en)entity.preparation=record.preparation_en;
+ }
+ const graph={"@context":"https://schema.org","@type":"WebPage","name":document.title,"description":description.content,"url":canonical.href,"mainEntity":entity};
+ let ld=document.getElementById("record-jsonld");
+ if(!ld){ld=document.createElement("script");ld.id="record-jsonld";ld.type="application/ld+json";document.head.appendChild(ld)}
+ ld.textContent=JSON.stringify(graph);
+}
+(async()=>{if(!titleMap[type]||!id){root.textContent="সঠিক রেকর্ড পাওয়া যায়নি।";return}document.title=titleMap[type]+" | MediSondhan";document.getElementById("title").textContent=titleMap[type];try{const u=new URL(API+"/health-platform/detail");u.searchParams.set("type",type);u.searchParams.set("id",id);const res=await fetch(u,{cache:"no-store"}),data=await res.json();if(!res.ok||!data.ok)throw Error(data.error||"তথ্য পাওয়া যায়নি");const r=data.record;setRecordSeo(r);let html="";
 if(type==="medicine"){
  html+=show("Generic Name",r.generic_name_en);
  html+=show("General Information",r.general_information_en);
