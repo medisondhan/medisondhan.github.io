@@ -39,7 +39,7 @@ function field(label, value) {
 function brandHtml(brand, brandHref = '') {
   const heading = brand.brand_name_en || brand.brand_name_bn || "Verified brand";
   let html = '<article class="brand"><h2>' + esc(heading) + '</h2>';
-  if (brandHref) html += '<p><a href="' + esc(brandHref) + '">Open this brand's details</a></p>';
+  if (brandHref) html += '<p><a href="' + esc(brandHref) + '">Open brand details</a></p>';
   html += field("Manufacturer", brand.manufacturer_name_en || brand.manufacturer_name_bn);
   html += field("Strength", brand.strength) + field("Dosage Form", brand.dosage_form);
   html += '<div class="profiles">';
