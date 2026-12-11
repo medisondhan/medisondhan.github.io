@@ -1,4 +1,5 @@
 name: Update MediSondhan sitemap
+# Rebuilds the public sitemap from verified records; database access is read-only.
 
 on:
   push:
