@@ -55,6 +55,25 @@ function brandHtml(brand, brandHref = '') {
   html += '<details><summary>Price</summary><div>' + esc(prices.join("\n") || "Price information is currently unavailable.") + '</div></details></div></article>';
   return html;
 }
+function brandIndexHtml(brand, brandHref = '') {
+  const heading = brand.brand_name_en || brand.brand_name_bn || "Verified brand";
+  let html = '<article class="brand"><h2>' + esc(heading) + '</h2>';
+  if (brandHref) html += '<p><a href="' + esc(brandHref) + '">View full brand information and clinical sections</a></p>';
+  html += field("Manufacturer", brand.manufacturer_name_en || brand.manufacturer_name_bn);
+  html += field("Strength", brand.strength) + field("Dosage Form", brand.dosage_form);
+  const prices = [];
+  if (brand.price_min_amount != null || brand.price_max_amount != null) {
+    const min = brand.price_min_amount == null ? null : "৳" + Number(brand.price_min_amount).toLocaleString("en-BD");
+    const max = brand.price_max_amount == null ? null : "৳" + Number(brand.price_max_amount).toLocaleString("en-BD");
+    prices.push("Price: " + (min && max && min !== max ? min + "–" + max : (min || max)));
+  } else if (brand.price_amount != null) prices.push("Price: ৳" + Number(brand.price_amount).toLocaleString("en-BD"));
+  if (brand.price_pack_amount != null) prices.push("Pack Price: ৳" + Number(brand.price_pack_amount).toLocaleString("en-BD") + (brand.price_pack_size ? " (" + brand.price_pack_size + ")" : ""));
+  else if (brand.price_pack_size) prices.push("Pack Size: " + brand.price_pack_size);
+  if (prices.length) html += field("Price", prices.join("\\n"));
+  html += '</article>';
+  return html;
+}
+
 function render(type, id, record) {
   const name = record.generic_name_en || record.name_en || record.name_bn || record.generic_name_bn || titleFor[type];
   const canonical = SITE + "/records/" + type + "/" + encodeURIComponent(id) + "/";
@@ -77,7 +96,7 @@ function render(type, id, record) {
     body += field("General Information", record.general_information_en);
     body += field("Warnings", record.warnings_en);
     const brands = record.verified_brands || [];
-    body += '<h2>Verified Brands (' + brands.length + ')</h2>' + brands.map(brand => brandHtml(brand, brand.id ? SITE + "/records/medicine/" + encodeURIComponent(id) + "/brands/" + encodeURIComponent(String(brand.id)) + "/" : '')).join("");
+    body += '<h2>Verified Brands (' + brands.length + ')</h2><p>Open an individual brand page to view its complete product information and all 13 clinical sections.</p>' + brands.map(brand => brandIndexHtml(brand, brand.id ? SITE + "/records/medicine/" + encodeURIComponent(id) + "/brands/" + encodeURIComponent(String(brand.id)) + "/" : '')).join("");
     body = '<p class="notice">Do not use this medicine without the advice of a registered physician.</p>' + body;
   } else {
     for (const [key, val] of Object.entries(record)) {
