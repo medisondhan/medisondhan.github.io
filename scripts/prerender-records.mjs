@@ -129,6 +129,7 @@ if (source.ok !== true || !Array.isArray(source.urls) || source.total !== source
 const urls = [...new Set(source.urls)];
 if (urls.length !== source.urls.length) throw new Error("Duplicate source URLs");
 const sitemapUrls = [...basePages];
+const diagnosticRecords = [];
 let completed = 0;
 for (let offset = 0; offset < urls.length; offset += 8) {
   const batch = urls.slice(offset, offset + 8);
@@ -142,6 +143,11 @@ for (let offset = 0; offset < urls.length; offset += 8) {
     detailUrl.searchParams.set("id", id);
     const payload = await getJson(detailUrl);
     if (payload.ok !== true || !payload.record || String(payload.record.id) !== id) throw new Error("Invalid detail payload for " + type + "/" + id);
+    if (type === "diagnostic_test") {
+      const testName = payload.record.name_en || payload.record.name_bn || payload.record.generic_name_en || payload.record.generic_name_bn || id;
+      const summary = payload.record.clinical_purpose_en || payload.record.clinical_purpose_bn || payload.record.description_en || payload.record.description_bn || "";
+      diagnosticRecords.push({ id, name: testName, summary });
+    }
     const relative = path.join("records", type, id, "index.html");
     await fs.mkdir(path.dirname(relative), { recursive:true });
     await fs.writeFile(relative, render(type, id, payload.record), "utf8");
@@ -162,6 +168,19 @@ for (let offset = 0; offset < urls.length; offset += 8) {
   }));
   console.log("Prerendered " + completed + "/" + urls.length);
 }
+const diagnosticSection = '<section id="diagnostic-test-directory" aria-labelledby="diagnostic-directory-title"><h2 id="diagnostic-directory-title">Browse Diagnostic Test Details</h2><p>Explore individual diagnostic test records, including available test information, sample details, preparation guidance and published price information.</p><ul>' + diagnosticRecords.sort((a,b)=>a.name.localeCompare(b.name)).map(item => '<li><a href="' + SITE + '/records/diagnostic_test/' + encodeURIComponent(item.id) + '/">' + esc(item.name) + '</a>' + (item.summary ? '<p>' + esc(item.summary) + '</p>' : '') + '</li>').join("") + '</ul></section>';
+const pagePath = "diagnostic-tests.html";
+let diagnosticPage = await fs.readFile(pagePath, "utf8");
+const startMarker = "<!-- MEDISONDHAN_DIAGNOSTIC_DIRECTORY_START -->";
+const endMarker = "<!-- MEDISONDHAN_DIAGNOSTIC_DIRECTORY_END -->";
+const block = startMarker + diagnosticSection + endMarker;
+if (diagnosticPage.includes(startMarker) && diagnosticPage.includes(endMarker)) {
+  diagnosticPage = diagnosticPage.replace(new RegExp(startMarker + "[\\s\\S]*?" + endMarker), block);
+} else {
+  diagnosticPage = diagnosticPage.replace("</article></main>", block + "</article></main>");
+}
+await fs.writeFile(pagePath, diagnosticPage, "utf8");
+console.log("Diagnostic directory links generated: " + diagnosticRecords.length);
 const xmlEscape = value => value.replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&apos;");
 const xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
   sitemapUrls.map(value => "  <url><loc>" + xmlEscape(value) + "</loc></url>").join("\n") + "\n</urlset>\n";
