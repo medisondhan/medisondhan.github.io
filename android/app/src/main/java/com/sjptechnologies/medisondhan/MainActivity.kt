@@ -18,7 +18,6 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
 import android.widget.LinearLayout
-import android.widget.ProgressBar
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
@@ -26,7 +25,6 @@ import androidx.appcompat.app.AppCompatActivity
 
 class MainActivity : AppCompatActivity() {
     private lateinit var webView: WebView
-    private lateinit var progress: ProgressBar
     private lateinit var offlinePanel: LinearLayout
     private lateinit var pageTitle: TextView
     private val navItems = mutableListOf<Pair<TextView, String>>()
@@ -85,15 +83,6 @@ class MainActivity : AppCompatActivity() {
         appBar.addView(actionButton("শেয়ার", "অ্যাপ শেয়ার করুন") { shareApp() })
         root.addView(appBar)
 
-        progress = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
-            isIndeterminate = true
-            visibility = View.GONE
-            progressDrawable?.setTint(TEAL)
-        }
-        root.addView(progress, LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, dp(3)
-        ))
-
         val contentFrame = FrameLayout(this)
         webView = WebView(this).apply {
             setBackgroundColor(PAGE_BG)
@@ -126,13 +115,11 @@ class MainActivity : AppCompatActivity() {
                     routeUrl(Uri.parse(url))
 
                 override fun onPageStarted(view: WebView, url: String, favicon: android.graphics.Bitmap?) {
-                    progress.setVisibility(View.VISIBLE)
                     offlinePanel.setVisibility(View.GONE)
                     super.onPageStarted(view, url, favicon)
                 }
 
                 override fun onPageFinished(view: WebView, url: String) {
-                    progress.setVisibility(View.GONE)
                     offlinePanel.setVisibility(View.GONE)
                     super.onPageFinished(view, url)
                 }
@@ -293,7 +280,6 @@ class MainActivity : AppCompatActivity() {
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 
     private fun showOfflineState() {
-        progress.setVisibility(View.GONE)
         offlinePanel.setVisibility(View.VISIBLE)
     }
 
