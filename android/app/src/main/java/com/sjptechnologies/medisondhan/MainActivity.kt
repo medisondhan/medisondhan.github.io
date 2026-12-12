@@ -4,81 +4,302 @@ import android.annotation.SuppressLint
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.net.Uri
-import android.os.Bundle
 import android.os.Build
+import android.os.Bundle
+import android.view.Gravity
+import android.view.View
+import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.FrameLayout
+import android.widget.LinearLayout
+import android.widget.TextView
+import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 
 class MainActivity : AppCompatActivity() {
     private lateinit var webView: WebView
+    private lateinit var offlinePanel: LinearLayout
+    private lateinit var pageTitle: TextView
+    private val navItems = mutableListOf<Pair<TextView, String>>()
 
     companion object {
         private const val HOME_URL = "https://medisondhan.github.io/"
         private const val SITE_HOST = "medisondhan.github.io"
         private const val API_HOST = "sjp-website-api.shahjalalpramanik-bpl.workers.dev"
+        private const val STATE_WEBVIEW = "medisondhan.webview.state"
+        private const val TEAL = 0xFF087F83.toInt()
+        private const val DARK = 0xFF084D5C.toInt()
+        private const val PAGE_BG = 0xFFF2F7F8.toInt()
+        private const val MUTED = 0xFF71838C.toInt()
     }
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        window.statusBarColor = Color.rgb(8, 127, 131)
-        window.navigationBarColor = Color.rgb(8, 77, 92)
+        window.statusBarColor = TEAL
+        window.navigationBarColor = DARK
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            window.decorView.systemUiVisibility = 0
+        }
 
-        webView = WebView(this)
-        webView.setBackgroundColor(Color.rgb(242, 247, 248))
-        webView.overScrollMode = WebView.OVER_SCROLL_NEVER
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(PAGE_BG)
+        }
 
-        webView.settings.apply {
-            javaScriptEnabled = true
-            domStorageEnabled = true
-            databaseEnabled = true
-            loadsImagesAutomatically = true
-            javaScriptCanOpenWindowsAutomatically = false
-            setSupportMultipleWindows(false)
-            builtInZoomControls = false
-            displayZoomControls = false
-            useWideViewPort = true
-            loadWithOverviewMode = false
-            cacheMode = WebSettings.LOAD_DEFAULT
-            mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                safeBrowsingEnabled = true
+        // Native app bar: identity and quick actions are independent of website HTML.
+        val appBar = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(18), dp(8), dp(12), dp(8))
+            setBackgroundColor(DARK)
+        }
+        val brand = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        pageTitle = TextView(this).apply {
+            text = "মেডিসন্ধান"
+            setTextColor(Color.WHITE)
+            textSize = 20f
+            setTypeface(typeface, Typeface.BOLD)
+        }
+        val subtitle = TextView(this).apply {
+            text = "MediSondhan · A Product of SJP Technologies"
+            setTextColor(0xFFD6F0EE.toInt())
+            textSize = 10f
+        }
+        brand.addView(pageTitle)
+        brand.addView(subtitle)
+        appBar.addView(brand, LinearLayout.LayoutParams(0, dp(48), 1f))
+        appBar.addView(actionButton("↻", "পুনরায় লোড") { webView.reload() })
+        appBar.addView(actionButton("শেয়ার", "অ্যাপ শেয়ার করুন") { shareApp() })
+        root.addView(appBar)
+
+        val contentFrame = FrameLayout(this)
+        webView = WebView(this).apply {
+            setBackgroundColor(PAGE_BG)
+            overScrollMode = WebView.OVER_SCROLL_NEVER
+            settings.apply {
+                javaScriptEnabled = true
+                domStorageEnabled = true
+                databaseEnabled = true
+                loadsImagesAutomatically = true
+                javaScriptCanOpenWindowsAutomatically = false
+                setSupportMultipleWindows(false)
+                builtInZoomControls = false
+                displayZoomControls = false
+                useWideViewPort = true
+                loadWithOverviewMode = false
+                cacheMode = WebSettings.LOAD_DEFAULT
+                mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    safeBrowsingEnabled = true
+                }
+            }
+            webViewClient = object : WebViewClient() {
+                override fun shouldOverrideUrlLoading(
+                    view: WebView,
+                    request: WebResourceRequest
+                ): Boolean = routeUrl(request.url)
+
+                @Deprecated("Deprecated in Android API")
+                override fun shouldOverrideUrlLoading(view: WebView, url: String): Boolean =
+                    routeUrl(Uri.parse(url))
+
+                override fun onPageStarted(view: WebView, url: String, favicon: android.graphics.Bitmap?) {
+                    offlinePanel.setVisibility(View.GONE)
+                    super.onPageStarted(view, url, favicon)
+                }
+
+                override fun onPageFinished(view: WebView, url: String) {
+                    offlinePanel.setVisibility(View.GONE)
+                    super.onPageFinished(view, url)
+                }
+
+                override fun onReceivedError(
+                    view: WebView,
+                    request: WebResourceRequest,
+                    error: WebResourceError
+                ) {
+                    super.onReceivedError(view, request, error)
+                    if (request.isForMainFrame) showOfflineState()
+                }
             }
         }
+        contentFrame.addView(webView, FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT
+        ))
 
-        webView.webViewClient = object : WebViewClient() {
-            override fun shouldOverrideUrlLoading(
-                view: WebView,
-                request: WebResourceRequest
-            ): Boolean = routeUrl(request.url)
-
-            @Deprecated("Deprecated in Android API")
-            override fun shouldOverrideUrlLoading(view: WebView, url: String): Boolean =
-                routeUrl(Uri.parse(url))
+        offlinePanel = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            setPadding(dp(28), dp(24), dp(28), dp(24))
+            background = rounded(Color.WHITE, 18)
+            visibility = View.GONE
         }
+        val offlineTitle = TextView(this).apply {
+            text = "ইন্টারনেট সংযোগ পাওয়া যাচ্ছে না"
+            textSize = 19f
+            setTypeface(typeface, Typeface.BOLD)
+            setTextColor(DARK)
+            gravity = Gravity.CENTER
+        }
+        val offlineMessage = TextView(this).apply {
+            text = "সংযোগ পরীক্ষা করে আবার চেষ্টা করুন। আপনার MediSondhan অ্যাপের নেভিগেশন এখানেই থাকবে।"
+            textSize = 14f
+            setTextColor(MUTED)
+            gravity = Gravity.CENTER
+            setPadding(0, dp(10), 0, dp(16))
+        }
+        val retry = actionButton("আবার চেষ্টা করুন", "আবার চেষ্টা করুন") {
+            offlinePanel.setVisibility(View.GONE)
+            webView.reload()
+        }.apply {
+            background = rounded(TEAL, 12)
+            setTextColor(Color.WHITE)
+            setPadding(dp(20), dp(10), dp(20), dp(10))
+        }
+        offlinePanel.addView(offlineTitle)
+        offlinePanel.addView(offlineMessage)
+        offlinePanel.addView(retry)
+        val overlayParams = FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT,
+            Gravity.CENTER
+        ).apply { setMargins(dp(22), 0, dp(22), 0) }
+        contentFrame.addView(offlinePanel, overlayParams)
+        root.addView(contentFrame, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f
+        ))
 
-        setContentView(webView)
-        webView.loadUrl(HOME_URL)
+        // Native bottom navigation. The health records themselves continue to come
+        // from the live shared MediSondhan website/API.
+        val bottomNav = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            setPadding(dp(4), dp(5), dp(4), dp(5))
+            setBackgroundColor(Color.WHITE)
+            elevation = dp(8).toFloat()
+        }
+        addNavItem(bottomNav, "⌂", "হোম", HOME_URL)
+        addNavItem(bottomNav, "⚕", "চিকিৎসক", "https://medisondhan.github.io/doctors.html")
+        addNavItem(bottomNav, "▦", "হাসপাতাল", "https://medisondhan.github.io/hospitals.html")
+        addNavItem(bottomNav, "⌕", "টেস্ট", "https://medisondhan.github.io/diagnostic-tests.html")
+        addNavItem(bottomNav, "▤", "ওষুধ", "https://medisondhan.github.io/medicines.html")
+        root.addView(bottomNav, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, dp(64)
+        ))
+
+        setContentView(root)
+
+        val restored = savedInstanceState?.getBundle(STATE_WEBVIEW)
+        if (restored != null) {
+            webView.restoreState(restored)
+        } else {
+            webView.loadUrl(HOME_URL)
+        }
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
-                if (webView.canGoBack()) webView.goBack() else finish()
+                when {
+                    offlinePanel.getVisibility() == View.VISIBLE -> {
+                        offlinePanel.setVisibility(View.GONE)
+                    }
+                    webView.canGoBack() -> webView.goBack()
+                    webView.url != HOME_URL -> webView.loadUrl(HOME_URL)
+                    else -> finish()
+                }
             }
         })
+    }
+
+    private fun addNavItem(
+        parent: LinearLayout,
+        icon: String,
+        label: String,
+        url: String
+    ) {
+        val item = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            isClickable = true
+            isFocusable = true
+            setPadding(dp(2), dp(3), dp(2), dp(2))
+            setOnClickListener {
+                pageTitle.text = label
+                navItems.forEach { (view, _) -> view.setTextColor(MUTED) }
+                (getChildAt(1) as TextView).setTextColor(TEAL)
+                if (webView.url != url) webView.loadUrl(url)
+            }
+        }
+        val iconView = TextView(this).apply {
+            text = icon
+            textSize = 21f
+            setTextColor(TEAL)
+            gravity = Gravity.CENTER
+        }
+        val labelView = TextView(this).apply {
+            text = label
+            textSize = 10f
+            setTextColor(MUTED)
+            gravity = Gravity.CENTER
+            maxLines = 1
+        }
+        item.addView(iconView)
+        item.addView(labelView)
+        parent.addView(item, LinearLayout.LayoutParams(0, dp(54), 1f))
+        navItems.add(labelView to url)
+        if (url == HOME_URL) labelView.setTextColor(TEAL)
+    }
+
+    private fun actionButton(text: String, description: String, action: () -> Unit): TextView =
+        TextView(this).apply {
+            this.text = text
+            contentDescription = description
+            gravity = Gravity.CENTER
+            textSize = 13f
+            setTextColor(Color.WHITE)
+            setPadding(dp(9), dp(9), dp(9), dp(9))
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { action() }
+        }
+
+    private fun rounded(color: Int, radiusDp: Int) = GradientDrawable().apply {
+        setColor(color)
+        cornerRadius = dp(radiusDp).toFloat()
+    }
+
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
+
+    private fun showOfflineState() {
+        offlinePanel.setVisibility(View.VISIBLE)
+    }
+
+    private fun shareApp() {
+        val send = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_SUBJECT, "MediSondhan · মেডিসন্ধান")
+            putExtra(
+                Intent.EXTRA_TEXT,
+                "MediSondhan অ্যাপ — বাংলাদেশের স্বাস্থ্যসেবার তথ্য এক প্ল্যাটফর্মে। https://medisondhan.github.io/"
+            )
+        }
+        startActivity(Intent.createChooser(send, "MediSondhan শেয়ার করুন"))
     }
 
     private fun routeUrl(uri: Uri): Boolean {
         val scheme = uri.scheme.orEmpty()
         val host = uri.host.orEmpty().lowercase()
 
-        if (scheme == "https" && (host == SITE_HOST || host == API_HOST)) {
-            return false
-        }
+        if (scheme == "https" && (host == SITE_HOST || host == API_HOST)) return false
 
         if (scheme == "http" && host == SITE_HOST) {
             webView.loadUrl(uri.buildUpon().scheme("https").build().toString())
@@ -89,7 +310,7 @@ class MainActivity : AppCompatActivity() {
             try {
                 startActivity(Intent(Intent.ACTION_VIEW, uri))
             } catch (_: ActivityNotFoundException) {
-                // No compatible app is installed; keep the MediSondhan screen open.
+                Toast.makeText(this, "উপযুক্ত অ্যাপ পাওয়া যায়নি", Toast.LENGTH_SHORT).show()
             }
             return true
         }
@@ -98,12 +319,18 @@ class MainActivity : AppCompatActivity() {
             try {
                 startActivity(Intent(Intent.ACTION_VIEW, uri))
             } catch (_: ActivityNotFoundException) {
-                // Ignore external destinations that cannot be opened.
+                Toast.makeText(this, "লিংকটি খোলা যাচ্ছে না", Toast.LENGTH_SHORT).show()
             }
             return true
         }
-
         return true
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        val webState = Bundle()
+        webView.saveState(webState)
+        outState.putBundle(STATE_WEBVIEW, webState)
+        super.onSaveInstanceState(outState)
     }
 
     override fun onDestroy() {
