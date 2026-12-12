@@ -53,7 +53,7 @@ function valueText(value) {
       }).filter(Boolean);
     return [String(item)];
   };
-  return flatten(parsed).join("\\n");
+  return flatten(parsed).join("\n");
 }
 function isInternalField(key) {
   return key === "id" || key === "verified_brands" || key === "last_verified_at" ||
