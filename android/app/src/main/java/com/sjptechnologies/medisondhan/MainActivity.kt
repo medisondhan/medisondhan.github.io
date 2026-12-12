@@ -126,14 +126,14 @@ class MainActivity : AppCompatActivity() {
                     routeUrl(Uri.parse(url))
 
                 override fun onPageStarted(view: WebView, url: String, favicon: android.graphics.Bitmap?) {
-                    progress.visibility = View.VISIBLE
-                    offlinePanel.visibility = View.GONE
+                    progress.setVisibility(View.VISIBLE)
+                    offlinePanel.setVisibility(View.GONE)
                     super.onPageStarted(view, url, favicon)
                 }
 
                 override fun onPageFinished(view: WebView, url: String) {
-                    progress.visibility = View.GONE
-                    offlinePanel.visibility = View.GONE
+                    progress.setVisibility(View.GONE)
+                    offlinePanel.setVisibility(View.GONE)
                     super.onPageFinished(view, url)
                 }
 
@@ -173,7 +173,7 @@ class MainActivity : AppCompatActivity() {
             setPadding(0, dp(10), 0, dp(16))
         }
         val retry = actionButton("আবার চেষ্টা করুন", "আবার চেষ্টা করুন") {
-            offlinePanel.visibility = View.GONE
+            offlinePanel.setVisibility(View.GONE)
             webView.reload()
         }.apply {
             background = rounded(TEAL, 12)
@@ -222,8 +222,8 @@ class MainActivity : AppCompatActivity() {
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 when {
-                    offlinePanel.visibility == View.VISIBLE -> {
-                        offlinePanel.visibility = View.GONE
+                    offlinePanel.getVisibility() == View.VISIBLE -> {
+                        offlinePanel.setVisibility(View.GONE)
                     }
                     webView.canGoBack() -> webView.goBack()
                     webView.url != HOME_URL -> webView.loadUrl(HOME_URL)
@@ -293,8 +293,8 @@ class MainActivity : AppCompatActivity() {
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 
     private fun showOfflineState() {
-        progress.visibility = View.GONE
-        offlinePanel.visibility = View.VISIBLE
+        progress.setVisibility(View.GONE)
+        offlinePanel.setVisibility(View.VISIBLE)
     }
 
     private fun shareApp() {
