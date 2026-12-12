@@ -3,6 +3,7 @@ import path from "node:path";
 
 const API = process.env.MEDISONDHAN_API || "https://sjp-website-api.shahjalalpramanik-bpl.workers.dev";
 const SITE = "https://medisondhan.github.io";
+// Include the public trust, contact, and policy pages in every sitemap refresh.
 const types = new Set(["doctor", "facility", "diagnostic_test", "medicine"]);
 const basePages = ["", "hospitals.html", "doctors.html", "diagnostic-tests.html", "medicines.html", "about.html", "contact.html", "privacy-policy.html", "terms.html", "medical-disclaimer.html"].map(p => SITE + "/" + p);
 const siteFooter = '<footer class="foot">MediSondhan · A Product of SJP Technologies<br><nav><a href="/about.html">About</a><a href="/contact.html">Contact</a><a href="/privacy-policy.html">Privacy Policy</a><a href="/terms.html">Terms of Use</a><a href="/medical-disclaimer.html">Medical Disclaimer</a></nav></footer>';
