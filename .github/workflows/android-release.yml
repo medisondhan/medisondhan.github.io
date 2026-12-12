@@ -1,6 +1,10 @@
 name: Build signed MediSondhan Android release
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/android-release.yml"
   workflow_dispatch:
     inputs:
       version:
