@@ -60,9 +60,4 @@ jobs:
           VERSION: ${{ inputs.version }}
         run: |
           TAG="medisondhan-android-v$VERSION"
-          gh release create "$TAG" \\
-            android/app/build/outputs/apk/release/app-release.apk#MediSondhan-Android-$VERSION.apk \\
-            android/app/build/outputs/bundle/release/app-release.aab#MediSondhan-Android-$VERSION.aab \\
-            --title "MediSondhan Android $VERSION" \\
-            --notes "Signed production release of MediSondhan Android. Health information continues to load from the shared live MediSondhan platform." \\
-            --latest
+          gh release create "$TAG" android/app/build/outputs/apk/release/app-release.apk#MediSondhan-Android-$VERSION.apk android/app/build/outputs/bundle/release/app-release.aab#MediSondhan-Android-$VERSION.aab --title "MediSondhan Android $VERSION" --notes "Signed production release of MediSondhan Android. Health information continues to load from the shared live MediSondhan platform." --latest
