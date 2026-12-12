@@ -13,6 +13,12 @@ const labels = {
   name_bn:"নাম", name_en:"Name", generic_name_bn:"Generic Name", generic_name_en:"Generic Name",
   degrees_bn:"Degrees", degrees_en:"Degrees", specialties_json:"Specialties", workplace_ids_json:"Workplaces",
   chamber_locations_json:"Chamber Locations", appointment_phone_public:"Appointment Phone",
+  experience_years:"Years of Experience", consultation_fee:"Consultation Fee", visiting_hours:"Visiting Hours",
+  department:"Department", designation:"Designation", hospital_name:"Hospital / Institution",
+  test_method:"Test Method", test_category:"Test Category", fasting_required:"Fasting Required",
+  report_time:"Report Time", price_min_amount:"Minimum Price", price_max_amount:"Maximum Price",
+  price_pack_amount:"Pack Price", price_pack_size:"Pack Size", clinical_purpose_en:"Clinical Purpose",
+  result_context_en:"Result Interpretation", reference_range_en:"Reference Range",
   facility_type:"Facility Type", address_bn:"ঠিকানা", address_en:"Address", area:"Area", city:"City",
   district:"District", phone_public_json:"Contact Numbers", website:"Website", services_json:"Services",
   opening_hours_json:"Opening Hours", description_bn:"বিবরণ", description_en:"Description",
@@ -31,8 +37,29 @@ const profileFields = [
 ];
 function valueText(value) {
   if (value == null || value === "") return "";
-  if (typeof value === "object") return Object.entries(value).filter(([,v]) => v != null && v !== "").map(([k,v]) => k + ": " + (typeof v === "object" ? JSON.stringify(v) : v)).join("\n");
-  return String(value);
+  let parsed = value;
+  if (typeof value === "string" && /^[\\[{]/.test(value.trim())) {
+    try { parsed = JSON.parse(value); } catch { /* retain ordinary text */ }
+  }
+  const flatten = (item) => {
+    if (item == null || item === "") return [];
+    if (Array.isArray(item)) return item.flatMap(flatten);
+    if (typeof item === "object") return Object.entries(item)
+      .filter(([,v]) => v != null && v !== "")
+      .map(([k,v]) => {
+        const label = k.replaceAll("_", " ").replace(/\\b\\w/g, ch => ch.toUpperCase());
+        const values = flatten(v);
+        return values.length ? label + ": " + values.join(", ") : "";
+      }).filter(Boolean);
+    return [String(item)];
+  };
+  return flatten(parsed).join("\\n");
+}
+function isInternalField(key) {
+  return key === "id" || key === "verified_brands" || key === "last_verified_at" ||
+    /(^|_)(source|citation|reference_url|reference_name|internal|raw|debug)(_|$)/i.test(key) ||
+    /(^|_)(id|ids)(_json)?$/i.test(key) ||
+    /^(created_at|updated_at|reviewed_at|verification_status|review_status|currency)$/i.test(key);
 }
 function field(label, value) {
   const text = valueText(value);
@@ -102,7 +129,7 @@ function render(type, id, record) {
     body = '<p class="notice">Do not use this medicine without the advice of a registered physician.</p>' + body;
   } else {
     for (const [key, val] of Object.entries(record)) {
-      if (["id","verified_brands","last_verified_at"].includes(key) || /source|citation|reference_url|reference_name/i.test(key)) continue;
+      if (isInternalField(key)) continue;
       body += field(labels[key] || key.replaceAll("_"," "), val);
     }
   }
