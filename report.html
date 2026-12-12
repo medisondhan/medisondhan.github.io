@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="bn-BD">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#087f83">
+<title>অভিজ্ঞতা, মতামত ও তথ্য সংশোধন | MediSondhan</title>
+<meta name="description" content="MediSondhan ব্যবহার করে আপনার অভিজ্ঞতা, পরামর্শ, তথ্য সংশোধন বা ওয়েবসাইটের সমস্যা আমাদের জানান।">
+<meta name="robots" content="index,follow"><link rel="canonical" href="https://medisondhan.github.io/report.html">
+<meta property="og:type" content="website"><meta property="og:site_name" content="MediSondhan"><meta property="og:title" content="অভিজ্ঞতা ও মতামত জানান | MediSondhan"><meta property="og:description" content="আপনার অভিজ্ঞতা, পরামর্শ ও তথ্য সংশোধনের অনুরোধ পাঠান।">
+<style>
+:root{font-family:system-ui,-apple-system,"Noto Sans Bengali",sans-serif;color:#17354a;background:#f2f7f8}*{box-sizing:border-box}body{margin:0;line-height:1.85}.top{background:linear-gradient(125deg,#084d5c,#087f83,#23679a);color:#fff;padding:26px 18px 52px}.wrap{max-width:900px;width:calc(100% - 32px);margin:auto}.top a{color:#fff;text-decoration:none}.top h1{font-size:clamp(30px,6vw,44px);line-height:1.25;margin:25px 0 8px}.top p{color:#e1f5f4;margin:0}.panel{background:#fff;border:1px solid #dce8ec;border-radius:20px;padding:clamp(18px,4vw,32px);margin:-25px auto 28px;box-shadow:0 15px 40px #123e5015}.panel h2{font-size:21px;color:#176b6c;margin:25px 0 8px}.panel h2:first-child{margin-top:0}.panel p,.panel li{color:#405b69}.field{margin:15px 0}.field label{display:block;font-weight:700;margin-bottom:6px;color:#25495a}.field input,.field select,.field textarea{width:100%;border:1px solid #cbdce2;border-radius:11px;padding:12px 13px;font:inherit;color:#17354a;background:#fbfdfd}.field textarea{min-height:135px;resize:vertical}.hint{font-size:13px;color:#718692}.notice{padding:13px 16px;background:#fff8eb;border-left:4px solid #d69a35;border-radius:8px;color:#765b2c}.submit{border:0;border-radius:12px;padding:13px 22px;background:linear-gradient(120deg,#087f83,#23679a);color:white;font:inherit;font-weight:750;cursor:pointer}.submit:disabled{opacity:.6;cursor:wait}.status{margin:14px 0;padding:12px;border-radius:10px;display:none}.status.ok{display:block;background:#e8f8f1;color:#176548}.status.err{display:block;background:#fff0ee;color:#9c342c}.foot{padding:8px 16px 34px;text-align:center;color:#718692;font-size:13px}.foot a{color:#087f83;text-decoration:none;margin:0 7px;display:inline-block}.hp{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><a href="/">← MediSondhan Home</a><h1>আপনার অভিজ্ঞতা ও পরামর্শ জানান</h1><p>আপনার মতামত MediSondhan-কে আরও নির্ভুল, সহজ ও উপকারী করে তুলতে সাহায্য করবে।</p></div></header>
+<main class="wrap"><article class="panel">
+<h2>আমাদের জানাতে পারেন</h2>
+<ul><li>ওয়েবসাইট ব্যবহার করে আপনার অভিজ্ঞতা</li><li>নতুন ফিচার বা উন্নয়নের পরামর্শ</li><li>ডাক্তার, হাসপাতাল, ডায়াগনস্টিক টেস্ট বা ওষুধের তথ্য সংশোধন</li><li>ভাঙা লিংক, অনুসন্ধান বা অন্য প্রযুক্তিগত সমস্যা</li></ul>
+<p class="notice">এখানে ব্যক্তিগত রোগের ইতিহাস, পরীক্ষার রিপোর্ট, প্রেসক্রিপশন, জাতীয় পরিচয়পত্র, পাসওয়ার্ড বা অন্য সংবেদনশীল স্বাস্থ্যতথ্য লিখবেন না। এটি চিকিৎসা-পরামর্শ নেওয়ার মাধ্যম নয়।</p>
+<form id="feedbackForm">
+<div class="field"><label for="category">মতামতের ধরন *</label><select id="category" required><option value="">নির্বাচন করুন</option><option value="experience">ব্যবহারের অভিজ্ঞতা</option><option value="suggestion">পরামর্শ / নতুন ফিচার</option><option value="correction">তথ্য সংশোধন</option><option value="technical_issue">প্রযুক্তিগত সমস্যা</option></select></div>
+<div class="field"><label for="entityType">কোন বিভাগের তথ্য সম্পর্কে? (ঐচ্ছিক)</label><select id="entityType"><option value="">প্রযোজ্য নয়</option><option value="doctor">চিকিৎসক</option><option value="facility">হাসপাতাল / স্বাস্থ্যসেবা প্রতিষ্ঠান</option><option value="diagnostic_test">ডায়াগনস্টিক টেস্ট</option><option value="medicine">ওষুধ</option></select></div>
+<div class="field"><label for="entityName">সংশ্লিষ্ট তথ্যের নাম (ঐচ্ছিক)</label><input id="entityName" maxlength="160" placeholder="যেমন: চিকিৎসক, হাসপাতাল, টেস্ট বা ওষুধের নাম"></div>
+<div class="field"><label for="entityId">রেকর্ড ID (জানা থাকলে)</label><input id="entityId" maxlength="120" placeholder="রেকর্ডের লিংকে থাকা ID"></div>
+<div class="field"><label for="message">আপনার অভিজ্ঞতা, পরামর্শ বা সংশোধনের বিস্তারিত লিখুন *</label><textarea id="message" minlength="10" maxlength="3000" required placeholder="সমস্যাটি কোথায় হয়েছে বা কী পরিবর্তন/উন্নয়ন চান তা স্পষ্টভাবে লিখুন।"></textarea><div class="hint">১০–৩০০০ অক্ষর। তথ্য সংশোধনের ক্ষেত্রে সঠিক তথ্যটি উল্লেখ করুন।</div></div>
+<div class="field"><label for="displayName">আপনার নাম (ঐচ্ছিক)</label><input id="displayName" maxlength="80" autocomplete="name"></div>
+<div class="field"><label for="email">ইমেইল (ঐচ্ছিক)</label><input id="email" type="email" maxlength="254" autocomplete="email" placeholder="প্রয়োজনে আপনার সঙ্গে যোগাযোগের জন্য"></div>
+<div class="hp" aria-hidden="true"><label for="website">এই ঘরটি খালি রাখুন</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
+<p class="hint">আপনার দেওয়া তথ্য MediSondhan টিমের কাছে পর্যালোচনার জন্য পাঠানো হবে। ইমেইল দিলে শুধু প্রয়োজনীয় অনুসরণ/জবাবের জন্য ব্যবহার করা হবে।</p>
+<button class="submit" id="submitBtn" type="submit">মতামত পাঠান</button><div id="formStatus" class="status" role="status" aria-live="polite"></div>
+</form>
+</article></main>
+<footer class="foot">MediSondhan · A Product of SJP Technologies<br><p><a href="/about.html">আমাদের সম্পর্কে</a><a href="/contact.html">যোগাযোগ</a><a href="/report.html">অভিজ্ঞতা ও মতামত</a><a href="/privacy-policy.html">গোপনীয়তা নীতি</a><a href="/terms.html">ব্যবহারের শর্ত</a><a href="/medical-disclaimer.html">স্বাস্থ্য-সংক্রান্ত সতর্কীকরণ</a></p></footer>
+<script>
+const API="https://sjp-website-api.shahjalalpramanik-bpl.workers.dev";
+const form=document.getElementById("feedbackForm"),button=document.getElementById("submitBtn"),status=document.getElementById("formStatus");
+form.addEventListener("submit",async event=>{
+ event.preventDefault();if(!form.reportValidity())return;
+ button.disabled=true;button.textContent="পাঠানো হচ্ছে…";status.className="status";status.textContent="";
+ const body={category:document.getElementById("category").value,entityType:document.getElementById("entityType").value,entityName:document.getElementById("entityName").value.trim(),entityId:document.getElementById("entityId").value.trim(),message:document.getElementById("message").value.trim(),displayName:document.getElementById("displayName").value.trim(),email:document.getElementById("email").value.trim(),pageUrl:location.href.split("#")[0],website:document.getElementById("website").value};
+ try{
+  const response=await fetch(API+"/health-platform/feedback",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  const data=await response.json();if(!response.ok)throw Error(data.error||"মতামত পাঠানো যায়নি");
+  status.className="status ok";status.textContent=data.message||"ধন্যবাদ। আপনার মতামত গ্রহণ করা হয়েছে।";form.reset();
+ }catch(error){status.className="status err";status.textContent=error.message||"সংযোগে সমস্যা হয়েছে। পরে আবার চেষ্টা করুন।"}
+ finally{button.disabled=false;button.textContent="মতামত পাঠান"}
+});
+</script>
+</body></html>
