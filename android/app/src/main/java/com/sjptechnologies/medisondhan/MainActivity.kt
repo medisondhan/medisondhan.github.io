@@ -20,6 +20,9 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
+import java.net.HttpURLConnection
+import java.net.URL
+import java.util.UUID
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 
@@ -198,6 +201,7 @@ class MainActivity : AppCompatActivity() {
         ))
 
         setContentView(root)
+        sendAppTelemetry()
 
         val restored = savedInstanceState?.getBundle(STATE_WEBVIEW)
         if (restored != null) {
@@ -220,8 +224,41 @@ class MainActivity : AppCompatActivity() {
         })
     }
 
-    private fun addNavItem(
-        parent: LinearLayout,
+    override fun onResume() {
+        super.onResume()
+        if (::webView.isInitialized) sendAppTelemetry()
+    }
+
+    private fun sendAppTelemetry() {
+        val prefs = getSharedPreferences("medisondhan_telemetry", MODE_PRIVATE)
+        val installId = prefs.getString("install_id", null) ?: UUID.randomUUID().toString().also {
+            prefs.edit().putString("install_id", it).apply()
+        }
+        val event = if (prefs.getBoolean("first_launch_registered", false)) "heartbeat" else "first_launch"
+        Thread {
+            var connection: HttpURLConnection? = null
+            try {
+                connection = (URL("https://$API_HOST/app-telemetry").openConnection() as HttpURLConnection).apply {
+                    requestMethod = "POST"
+                    connectTimeout = 8000
+                    readTimeout = 8000
+                    doOutput = true
+                    setRequestProperty("Content-Type", "application/json; charset=utf-8")
+                }
+                val payload = "{\"installId\":\"$installId\",\"event\":\"$event\",\"appVersion\":\"1.0.0\"}"
+                connection.outputStream.use { it.write(payload.toByteArray(Charsets.UTF_8)) }
+                if (connection.responseCode in 200..299 && event == "first_launch") {
+                    prefs.edit().putBoolean("first_launch_registered", true).apply()
+                }
+            } catch (_: Exception) {
+                // Telemetry is best-effort and must never interrupt app navigation.
+            } finally {
+                connection?.disconnect()
+            }
+        }.start()
+    }
+
+    private fun addNavItem(        parent: LinearLayout,
         icon: String,
         label: String,
         url: String
