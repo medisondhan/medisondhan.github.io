@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="bn"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#087f83">
+<title>অ্যাকাউন্ট ও তথ্য জমা | MediSondhan</title>
+<style>
+:root{font-family:system-ui,-apple-system,"Noto Sans Bengali",sans-serif;color:#17354a;background:#f2f7f8}*{box-sizing:border-box}body{margin:0;line-height:1.7}.top{background:linear-gradient(125deg,#084d5c,#087f83 65%,#23679a);color:#fff;padding:20px 16px 52px}.wrap{width:min(920px,calc(100% - 30px));margin:auto}.brand{color:white;text-decoration:none;font-weight:850}.hero{padding:24px 0 0}.hero h1{font-size:clamp(27px,5vw,40px);margin:8px 0}.hero p{color:#e1f5f4}.panel{background:white;border:1px solid #dce8ec;border-radius:18px;padding:clamp(16px,4vw,26px);margin:-24px auto 24px;box-shadow:0 15px 40px #123e5015}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}.tabs button,.btn{border:0;border-radius:11px;padding:11px 15px;background:#087f83;color:#fff;font:inherit;font-weight:750;cursor:pointer}.tabs button.secondary{background:#eaf2f4;color:#285365}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.field{display:flex;flex-direction:column;gap:5px;margin:8px 0}.field.full{grid-column:1/-1}label{font-size:14px;font-weight:700}input,select,textarea{width:100%;min-width:0;border:1px solid #c7d7de;border-radius:10px;padding:11px 12px;font:inherit;background:#fff;color:#17354a}textarea{min-height:82px;resize:vertical}.hint,.muted{font-size:12px;color:#687e8b}.notice{padding:12px;background:#eff6f7;border-radius:10px;color:#496271;font-size:13px;margin:12px 0}.warning{background:#fff8eb;border-left:4px solid #e0a23a;padding:12px;border-radius:8px;color:#765a2c;font-size:13px}.status{margin:12px 0;padding:10px 12px;border-radius:9px;background:#eff6f7;font-size:13px}.hidden{display:none!important}.check{display:flex;align-items:flex-start;gap:9px;font-size:13px;font-weight:500}.check input{width:auto;margin-top:5px}.submit{margin-top:15px}.foot{text-align:center;color:#80909b;font-size:12px;padding:5px 15px 28px}.foot a{color:#52717e}@media(max-width:620px){.grid{grid-template-columns:1fr}.field.full{grid-column:auto}.tabs button{flex:1}}
+</style></head><body>
+<header class="top"><div class="wrap"><a class="brand" href="/">MediSondhan · মেডিসন্ধান</a><section class="hero"><h1>অ্যাকাউন্ট ও তথ্য জমা</h1><p>অ্যাকাউন্ট খুলে চিকিৎসক বা ওষুধের তথ্য জমা দিন। আপনার জমা দেওয়া তথ্য যাচাই ও অনুমোদনের আগে জনসাধারণের কাছে প্রকাশ করা হবে না।</p></section></div></header>
+<main class="wrap"><section class="panel">
+<div id="authPanel">
+<div class="tabs"><button id="showLogin" type="button">লগইন</button><button id="showRegister" class="secondary" type="button">নতুন অ্যাকাউন্ট</button></div>
+<form id="authForm"><div class="grid"><div class="field full"><label for="email">ইমেইল</label><input id="email" type="email" maxlength="254" autocomplete="email" required></div><div class="field full"><label for="password">পাসওয়ার্ড</label><input id="password" type="password" minlength="10" maxlength="128" autocomplete="current-password" required><span class="hint">কমপক্ষে ১০ অক্ষর।</span></div></div><label id="termsConsentWrap" class="check hidden" style="margin:10px 0"><input id="termsConsent" type="checkbox"> আমি <a href="/terms.html" target="_blank" rel="noopener">ব্যবহারের শর্ত</a> ও <a href="/privacy-policy.html" target="_blank" rel="noopener">গোপনীয়তা নীতি</a> পড়েছি এবং সম্মত। *</label><button class="btn submit" id="authSubmit" type="submit">লগইন</button></form><p id="authStatus" class="status" role="status" aria-live="polite"></p>
+</div>
+<div id="workspace" class="hidden">
+<div class="tabs"><button type="button" data-form="doctorForm">চিকিৎসকের তথ্য জমা</button><button type="button" class="secondary" data-form="medicineForm">ওষুধের তথ্য জমা</button><button type="button" class="secondary" id="mySubmissions">আমার আবেদন</button><button type="button" class="secondary" id="logout">লগআউট</button></div>
+<div id="doctorForm">
+<h2>চিকিৎসকের নিবন্ধন</h2><p class="muted">সরকারি পেশাগত রেজিস্ট্রেশন নম্বর বাধ্যতামূলক। প্রতিনিধি হিসেবে জমা দিলেও চিকিৎসকের তথ্য ও সম্মতি নিশ্চিত করুন।</p>
+<form id="doctorSubmit"><div class="grid">
+<div class="field"><label for="dname">চিকিৎসকের পূর্ণ নাম *</label><input id="dname" required maxlength="160"></div>
+<div class="field"><label for="dcategory">চিকিৎসক শ্রেণি *</label><select id="dcategory" required><option value="">নির্বাচন করুন</option><option value="mbbs">MBBS</option><option value="bds">BDS</option><option value="unani">Unani</option><option value="ayurvedic">Ayurvedic</option><option value="homeopathic">Homeopathic</option></select></div>
+<div class="field"><label for="dqualification">ডিগ্রি / যোগ্যতা *</label><input id="dqualification" required maxlength="240"></div>
+<div class="field"><label for="dspecialty">বিশেষজ্ঞতা *</label><input id="dspecialty" required maxlength="160"></div>
+<div class="field"><label for="ddesignation">পদবি *</label><input id="ddesignation" required maxlength="160" placeholder="যেমন: Consultant"></div>
+<div class="field"><label for="dregistration">সরকারি রেজিস্ট্রেশন নম্বর *</label><input id="dregistration" required maxlength="100"></div>
+<div class="field"><label for="dphone">যোগাযোগের ফোন *</label><input id="dphone" required maxlength="25" type="tel"></div>
+<div class="field"><label for="dinstitution">শিক্ষাপ্রতিষ্ঠান</label><input id="dinstitution" maxlength="240" required></div>
+<div class="field full"><label for="dworkplaces">কর্মস্থল (প্রতিটি আলাদা লাইনে) *</label><textarea id="dworkplaces" required placeholder="হাসপাতাল/ক্লিনিক/চেম্বারের নাম ও এলাকা"></textarea></div>
+<div class="field"><label for="dsubmitter">কে জমা দিচ্ছেন?</label><select id="dsubmitter"><option value="doctor">আমি নিজে চিকিৎসক</option><option value="representative">চিকিৎসকের প্রতিনিধি</option></select></div>
+<div class="field full"><label class="check"><input id="dconsent" type="checkbox" required> আমি নিশ্চিত করছি যে তথ্য জমা দেওয়ার অধিকার/সম্মতি আমার আছে এবং MediSondhan-এর যাচাই ও পর্যালোচনা প্রক্রিয়ায় সম্মতি দিচ্ছি। *</label></div>
+</div><button class="btn submit" type="submit">চিকিৎসকের তথ্য জমা দিন</button></form><p id="doctorStatus" class="status" role="status"></p>
+</div>
+<div id="medicineForm" class="hidden">
+<h2>ওষুধের তথ্য জমা</h2><p class="muted">ক্লিনিক্যাল তথ্য MediSondhan-এর পর্যালোচনা দল নির্ধারণ করবে। এখানে পণ্যের তথ্য ও মূল্য দিন।</p>
+<form id="medicineSubmit"><div class="grid">
+<div class="field"><label for="mgeneric">Generic Name *</label><input id="mgeneric" required maxlength="160"></div>
+<div class="field"><label for="mbrand">Brand Name *</label><input id="mbrand" required maxlength="160"></div>
+<div class="field"><label for="mmanufacturer">Manufacturer *</label><input id="mmanufacturer" required maxlength="180"></div>
+<div class="field"><label for="mcomposition">Composition *</label><input id="mcomposition" required maxlength="500"></div>
+<div class="field"><label for="mstrength">Strength *</label><input id="mstrength" required maxlength="120"></div>
+<div class="field"><label for="mform">Dosage Form *</label><input id="mform" required maxlength="100"></div>
+<div class="field"><label for="mroute">Route *</label><input id="mroute" required maxlength="100"></div>
+<div class="field"><label for="mpack">Pack Size *</label><input id="mpack" required maxlength="120"></div>
+<div class="field"><label for="mprice">Price Min (BDT) *</label><input id="mprice" type="number" min="0.01" step="0.01" required></div>
+<div class="field"><label for="mmax">Price Max (BDT)</label><input id="mmax" type="number" min="0.01" step="0.01"></div>
+<div class="field"><label for="munit">Price Unit *</label><input id="munit" required maxlength="80" placeholder="per tablet / per pack / per bottle"></div>
+<div class="field"><label for="mdgda">DGDA Registration Number (optional)</label><input id="mdgda" maxlength="100"></div>
+<div class="field full"><label for="mnote">অতিরিক্ত তথ্য (ঐচ্ছিক)</label><textarea id="mnote" maxlength="500"></textarea></div>
+<div class="field full"><label class="check"><input id="mconsent" type="checkbox" required> আমি নিশ্চিত করছি যে তথ্য যথাসম্ভব সঠিক এবং MediSondhan-এর যাচাই ও পর্যালোচনায় সম্মতি দিচ্ছি। *</label></div>
+</div><button class="btn submit" type="submit">ওষুধের তথ্য জমা দিন</button></form><p id="medicineStatus" class="status" role="status"></p>
+</div>
+<div id="myPanel" class="hidden"><h2>আমার জমা দেওয়া আবেদন</h2><div id="myResults" class="status">লোড হচ্ছে…</div></div>
+<div class="warning">ইমেইল + পাসওয়ার্ড দিয়ে অ্যাকাউন্ট ব্যবহার করা যাচ্ছে। এই পর্যায়ে ইমেইল OTP বাধ্যতামূলক নয়। কোনো চিকিৎসকের পেশাগত যোগ্যতা শুধু ফর্ম জমা দেওয়ার মাধ্যমে যাচাই হয় না; Admin-এর যাচাই ও অনুমোদন ছাড়া চিকিৎসকের তথ্য প্রকাশ করা হবে না।</div>
+</div></section></main>
+<footer class="foot">MediSondhan · A Product of SJP Technologies · <a href="/privacy-policy.html">গোপনীয়তা নীতি</a> · <a href="/terms.html">ব্যবহারের শর্ত</a></footer>
+<script>
+const API="https://sjp-website-api.shahjalalpramanik-bpl.workers.dev", TOKEN_KEY="medisondhan_public_session";
+let mode="login", token=sessionStorage.getItem(TOKEN_KEY)||"";
+const $=id=>document.getElementById(id), status=(id,msg)=>$(id).textContent=msg;
+async function api(path,opts={}){const headers={"Content-Type":"application/json",...(opts.headers||{})};if(token)headers.Authorization="Bearer "+token;const r=await fetch(API+path,{...opts,headers,cache:"no-store"});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||"অনুরোধ সম্পন্ন হয়নি।");return d}
+function setMode(v){mode=v;$("termsConsentWrap").classList.toggle("hidden",v!=="register");$("termsConsent").required=v==="register";$("showLogin").classList.toggle("secondary",v!=="login");$("showRegister").classList.toggle("secondary",v!=="register");$("authSubmit").textContent=v==="login"?"লগইন":"অ্যাকাউন্ট তৈরি করুন";$("password").autocomplete=v==="login"?"current-password":"new-password";status("authStatus","")}
+$("showLogin").onclick=()=>setMode("login");$("showRegister").onclick=()=>setMode("register");
+$("authForm").onsubmit=async e=>{e.preventDefault();status("authStatus","প্রক্রিয়া চলছে…");try{const d=await api("/health-platform/auth/"+(mode==="login"?"login":"register"),{method:"POST",body:JSON.stringify({email:$("email").value,password:$("password").value,terms_accepted:mode==="register"?$("termsConsent").checked:false})});if(mode==="register"){status("authStatus",d.message+" এখন লগইন করুন।");setMode("login");return}token=d.token;sessionStorage.setItem(TOKEN_KEY,token);showWorkspace()}catch(err){status("authStatus",err.message)}};
+function showWorkspace(){$("authPanel").classList.add("hidden");$("workspace").classList.remove("hidden");showForm("doctorForm")}
+function showForm(id){for(const x of ["doctorForm","medicineForm","myPanel"])$(x).classList.toggle("hidden",x!==id);document.querySelectorAll("[data-form]").forEach(b=>b.classList.toggle("secondary",b.dataset.form!==id))}
+document.querySelectorAll("[data-form]").forEach(b=>b.onclick=()=>showForm(b.dataset.form));
+$("logout").onclick=async()=>{try{await api("/health-platform/auth/logout",{method:"POST",body:"{}"})}catch{}sessionStorage.removeItem(TOKEN_KEY);token="";$("workspace").classList.add("hidden");$("authPanel").classList.remove("hidden")};
+$("doctorSubmit").onsubmit=async e=>{e.preventDefault();status("doctorStatus","জমা হচ্ছে…");try{const d=await api("/health-platform/doctor-submissions",{method:"POST",body:JSON.stringify({full_name:$("dname").value,professional_category:$("dcategory").value,qualification:$("dqualification").value,specialty:$("dspecialty").value,designation:$("ddesignation").value,registration_number:$("dregistration").value,contact_phone:$("dphone").value,institution:$("dinstitution").value,workplaces:$("dworkplaces").value.split("\n").map(x=>x.trim()).filter(Boolean),submitter_role:$("dsubmitter").value,consent:$("dconsent").checked})});status("doctorStatus",d.message+" আবেদন ID: "+d.id);e.target.reset()}catch(err){status("doctorStatus",err.message)}};
+$("medicineSubmit").onsubmit=async e=>{e.preventDefault();status("medicineStatus","জমা হচ্ছে…");try{const d=await api("/health-platform/medicine-submissions",{method:"POST",body:JSON.stringify({generic_name:$("mgeneric").value,brand_name:$("mbrand").value,manufacturer:$("mmanufacturer").value,composition:$("mcomposition").value,strength:$("mstrength").value,dosage_form:$("mform").value,route:$("mroute").value,pack_size:$("mpack").value,price_min_amount:$("mprice").value,price_max_amount:$("mmax").value,price_unit:$("munit").value,dgda_registration_number:$("mdgda").value,note:$("mnote").value,consent:$("mconsent").checked})});status("medicineStatus",d.message+" আবেদন ID: "+d.id);e.target.reset()}catch(err){status("medicineStatus",err.message)}};
+$("mySubmissions").onclick=async()=>{showForm("myPanel");$("myResults").textContent="লোড হচ্ছে…";try{const [d,m]=await Promise.all([api("/health-platform/my-doctor-submissions"),api("/health-platform/my-medicine-submissions")]);const rows=[...(d.results||[]).map(x=>({...x,kind:"চিকিৎসক"})),...(m.results||[]).map(x=>({...x,kind:"ওষুধ"}))].sort((a,b)=>b.created_at.localeCompare(a.created_at));$("myResults").innerHTML=rows.length?rows.map(x=>"<p><strong>"+x.kind+"</strong> · "+x.status+" · "+new Date(x.created_at).toLocaleString("bn-BD")+"</p>").join(""):"এখনো কোনো আবেদন জমা দেওয়া হয়নি।"}catch(err){$("myResults").textContent=err.message}};
+if(token){api("/health-platform/auth/session").then(showWorkspace).catch(()=>{sessionStorage.removeItem(TOKEN_KEY);token=""})}
+</script></body></html>
