@@ -20,6 +20,8 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
+import android.os.Handler
+import android.os.Looper
 import java.net.HttpURLConnection
 import java.net.URL
 import java.util.UUID
@@ -31,6 +33,13 @@ class MainActivity : AppCompatActivity() {
     private lateinit var offlinePanel: LinearLayout
     private lateinit var pageTitle: TextView
     private val navItems = mutableListOf<Pair<TextView, String>>()
+    private val telemetryHandler = Handler(Looper.getMainLooper())
+    private val telemetryHeartbeat = object : Runnable {
+        override fun run() {
+            sendAppTelemetry()
+            telemetryHandler.postDelayed(this, 2 * 60 * 1000L)
+        }
+    }
 
     companion object {
         private const val HOME_URL = "https://medisondhan.github.io/"
@@ -226,7 +235,16 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        if (::webView.isInitialized) sendAppTelemetry()
+        if (::webView.isInitialized) {
+            sendAppTelemetry()
+            telemetryHandler.removeCallbacks(telemetryHeartbeat)
+            telemetryHandler.postDelayed(telemetryHeartbeat, 2 * 60 * 1000L)
+        }
+    }
+
+    override fun onPause() {
+        telemetryHandler.removeCallbacks(telemetryHeartbeat)
+        super.onPause()
     }
 
     private fun sendAppTelemetry() {
