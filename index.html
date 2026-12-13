@@ -114,6 +114,34 @@
 </style>
 </head>
 <body>
+<style>
+.sjp-announcement{--ann-bg:#071c2d;--ann-accent:#81e8dc;position:relative;z-index:30;display:flex;align-items:center;gap:12px;min-height:44px;padding:7px max(12px,calc((100vw - 1180px)/2));background:linear-gradient(100deg,#071c2d,#12364a 55%,#102b3d);border-bottom:1px solid #397c91;color:#f4fbff;font-family:system-ui,"Noto Sans Bengali",sans-serif}
+.sjp-announcement-label{flex:none;display:inline-flex;align-items:center;gap:7px;padding:5px 10px;border-radius:7px;background:#81e8dc;color:#082b36;font-size:11px;font-weight:900;letter-spacing:.02em}
+.sjp-announcement-label:before{content:"";width:7px;height:7px;border-radius:50%;background:#087f83;box-shadow:0 0 0 3px #087f8325}
+.sjp-announcement-window{min-width:0;flex:1;overflow:hidden}
+.sjp-announcement-track{display:flex;width:max-content;align-items:center;animation:sjp-announcement-scroll 48s linear infinite}
+.sjp-announcement-copy{flex:none;padding-right:72px;white-space:nowrap;font-size:13px;font-weight:600;line-height:1.8;color:#e8f5f7}
+.sjp-announcement-copy b{color:#91eee0}
+.sjp-announcement:hover .sjp-announcement-track,.sjp-announcement.is-paused .sjp-announcement-track{animation-play-state:paused}
+.sjp-announcement-pause{flex:none;border:1px solid #6aa9b2;border-radius:7px;background:#ffffff0b;color:#e8f5f7;padding:5px 9px;font:inherit;font-size:11px;font-weight:750;cursor:pointer}
+.sjp-announcement-pause:hover{background:#ffffff18}
+@keyframes sjp-announcement-scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.sjp-announcement-track{animation:none}.sjp-announcement-copy{white-space:normal}}
+@media(max-width:600px){.sjp-announcement{gap:7px;min-height:42px;padding:6px 9px}.sjp-announcement-label{font-size:10px;padding:5px 7px}.sjp-announcement-copy{font-size:11px;padding-right:44px}.sjp-announcement-pause{font-size:10px;padding:5px 7px}}
+</style>
+<section class="sjp-announcement" aria-label="উন্নয়ন কার্যক্রম সংক্রান্ত বিজ্ঞপ্তি">
+  <span class="sjp-announcement-label">📢 বিজ্ঞপ্তি</span>
+  <div class="sjp-announcement-window">
+    <div class="sjp-announcement-track">
+      <span class="sjp-announcement-copy"><b>উন্নয়ন কার্যক্রম:</b> আমাদের সাইটগুলোর মূল কাঠামোর উন্নয়ন, তথ্যভান্ডার সমৃদ্ধকরণ এবং সার্বিক অবকাঠামো উন্নয়নের কাজ চলমান রয়েছে। আপনাদের মূল্যবান তথ্য, মতামত ও অভিজ্ঞতা আমাদের প্রচেষ্টাকে আরও বেগবান করবে। অনুগ্রহ করে মতামত বিভাগে আপনাদের মতামত জানান এবং আমাদের সেবাগুলোকে আরও সঠিক, সুন্দর ও কার্যকরভাবে উপস্থাপনে সহযোগিতা করুন। বিশেষ প্রয়োজনে ইমেইল: <b>sjptechnologies2026@gmail.com</b></span>
+      <span class="sjp-announcement-copy" aria-hidden="true"><b>উন্নয়ন কার্যক্রম:</b> আমাদের সাইটগুলোর মূল কাঠামোর উন্নয়ন, তথ্যভান্ডার সমৃদ্ধকরণ এবং সার্বিক অবকাঠামো উন্নয়নের কাজ চলমান রয়েছে। আপনাদের মূল্যবান তথ্য, মতামত ও অভিজ্ঞতা আমাদের প্রচেষ্টাকে আরও বেগবান করবে। অনুগ্রহ করে মতামত বিভাগে আপনাদের মতামত জানান এবং আমাদের সেবাগুলোকে আরও সঠিক, সুন্দর ও কার্যকরভাবে উপস্থাপনে সহযোগিতা করুন। বিশেষ প্রয়োজনে ইমেইল: <b>sjptechnologies2026@gmail.com</b></span>
+    </div>
+  </div>
+  <button class="sjp-announcement-pause" type="button" aria-pressed="false" aria-label="বিজ্ঞপ্তির স্ক্রল থামান">Ⅱ থামান</button>
+</section>
+<script>
+(()=>{const bar=document.currentScript.previousElementSibling;if(!bar||!bar.classList.contains("sjp-announcement"))return;const button=bar.querySelector(".sjp-announcement-pause");button.addEventListener("click",()=>{const paused=bar.classList.toggle("is-paused");button.setAttribute("aria-pressed",String(paused));button.textContent=paused?"▶ চালান":"Ⅱ থামান";button.setAttribute("aria-label",paused?"বিজ্ঞপ্তির স্ক্রল চালু করুন":"বিজ্ঞপ্তির স্ক্রল থামান")})})();
+</script>
 <header class="top"><div class="wrap"><nav class="nav"><a class="brand-link" href="/" aria-label="MediSondhan হোম"><img class="brand-logo" src="/assets/medisondhan-logo.svg?v=3" alt="MediSondhan — মেডি সন্ধান" onerror="this.hidden=true;this.nextElementSibling.hidden=false"><span class="brand-fallback" hidden>MediSondhan · মেডিসন্ধান</span></a><span class="badge">প্রাথমিক সংস্করণ</span></nav>
 <section class="global-search" aria-label="সকল তথ্য একসঙ্গে অনুসন্ধান">
 <form id="globalSearchForm" role="search">
