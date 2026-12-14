@@ -33,7 +33,8 @@ function showProductProfile(b){
  else if(b.price_pack_size)priceParts.push("Pack Size: "+b.price_pack_size);
  // Price provenance remains internal; do not display source names publicly.
  if(b.price_checked_at)priceParts.push("Last Checked: "+b.price_checked_at);
- const priceDisplay=priceParts.length?priceParts.join("\n"):"মূল্য পাওয়া যায়নি। Price information is currently unavailable.";
+ const unavailablePrice=b.brand_name_en==="Velozid"&&["400 mg","600 mg"].includes(b.strength)?"দাম পাওয়া যায় নি।":"মূল্য পাওয়া যায়নি। Price information is currently unavailable.";
+ const priceDisplay=priceParts.length?priceParts.join("\n"):unavailablePrice;
  out+="<details class='profile-item'><summary>Price (মূল্য)</summary><div class='profile-value'>"+esc(priceDisplay)+"</div></details>";
  return out+"</div>";
 }
