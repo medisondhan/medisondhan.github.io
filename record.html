@@ -99,7 +99,8 @@ if(type==="medicine"){
   let workplaceText=names.map(x=>[x.name,x.location].filter(Boolean).join(" — ")).join("\n");
   const fallbackName=r.institution||r.workplace_name||r.workplace;
   if(!workplaceText&&fallbackName&&!isInternalFacilityId(fallbackName))workplaceText=String(fallbackName);
-  const fallbackLocation=r.workplace_location||r.location||[r.city,r.district].filter(Boolean).join(" · ");
+  const rawFallbackLocation=r.workplace_location||r.location||[r.city,r.district].filter(Boolean).join(" · ");
+  const fallbackLocation=isInternalFacilityId(rawFallbackLocation)?"":rawFallbackLocation;
   if(!workplaceText)workplaceText="প্রতিষ্ঠানের নাম পাওয়া যায়নি";
   html+=show("কর্মস্থল",workplaceText);
   if(fallbackLocation&&!names.some(x=>x.location))html+=show("অবস্থান / Location",fallbackLocation);
