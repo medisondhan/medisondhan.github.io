@@ -82,7 +82,28 @@ if(type==="medicine"){
  }
  html="<div class='field' role='alert' style='background:#fff3e8;border:1px solid #e8a45b;border-radius:10px;padding:14px;font-weight:800;color:#8a3c12'>রেজিস্টার্ড চিকিৎসকের পরামর্শ ব্যতীত কোন ওষুধ সেবন করবেন না</div>"+html;
 }else{
- for(const [k,v] of Object.entries(r)){if(k==="id"||k==="verified_brands"||k==="workplace_ids_json"||k==="workplace_facilities"||k==="designation"||k==="designation_en"||k==="designation_bn")continue;html+=show(labels[k]||k,v)}if(type==="doctor"){const designation=[r.designation_bn,r.designation_en||r.designation].filter((v,i,a)=>v&&a.indexOf(v)===i).join(" / ");html+=show("পদবি / Designation",designation);const workplaces=Array.isArray(r.workplace_facilities)?r.workplace_facilities:[];const workplaceText=workplaces.map(x=>[x.name_bn||x.name_en,x.location].filter(Boolean).join(" — ")).filter(Boolean).join("\n");html+=show("কর্মস্থল",workplaceText||"প্রতিষ্ঠানের নাম পাওয়া যায়নি");}
+ const isInternalFacilityId=v=>typeof v==="string"&&/^dghs-facility-[A-Za-z0-9_-]+$/.test(v.trim());
+ for(const [k,v] of Object.entries(r)){
+  if(["id","verified_brands","workplace_ids_json","workplace_facilities","workplace","workplace_id","workplace_name","workplace_location","designation","designation_en","designation_bn"].includes(k))continue;
+  if(isInternalFacilityId(v))continue;
+  html+=show(labels[k]||k,v);
+ }
+ if(type==="doctor"){
+  const designation=[r.designation_bn,r.designation_en||r.designation].filter((v,i,a)=>v&&a.indexOf(v)===i).join(" / ");
+  html+=show("পদবি / Designation",designation);
+  const workplaces=Array.isArray(r.workplace_facilities)?r.workplace_facilities:[];
+  const names=workplaces.map(x=>({
+   name:x.name_bn||x.name_en||x.facility_name_bn||x.facility_name_en||"",
+   location:x.location||[x.city,x.district].filter(Boolean).join(" · ")
+  })).filter(x=>x.name&&!isInternalFacilityId(x.name));
+  let workplaceText=names.map(x=>[x.name,x.location].filter(Boolean).join(" — ")).join("\n");
+  const fallbackName=r.institution||r.workplace_name||r.workplace;
+  if(!workplaceText&&fallbackName&&!isInternalFacilityId(fallbackName))workplaceText=String(fallbackName);
+  const fallbackLocation=r.workplace_location||r.location||[r.city,r.district].filter(Boolean).join(" · ");
+  if(!workplaceText)workplaceText="প্রতিষ্ঠানের নাম পাওয়া যায়নি";
+  html+=show("কর্মস্থল",workplaceText);
+  if(fallbackLocation&&!names.some(x=>x.location))html+=show("অবস্থান / Location",fallbackLocation);
+ }
 }
 root.innerHTML=html||"No additional details are available for this record."}catch(e){root.textContent="Failed to load details: "+e.message}})();
 </script></body></html>
