@@ -22,6 +22,8 @@ for (const file of htmlFiles) {
   let match, index = 0;
   while ((match = re.exec(html))) {
     if (/\bsrc\s*=/.test(match[1])) continue;
+    // JSON-LD is structured data, not executable JavaScript.
+    if (/\btype\s*=\s*["\']application\/ld\+json["\']/i.test(match[1])) continue;
     const code = match[2].trim();
     if (!code) continue;
     checked++;
