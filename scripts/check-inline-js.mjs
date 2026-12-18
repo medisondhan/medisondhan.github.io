@@ -18,7 +18,7 @@ let checked = 0;
 const failures = [];
 for (const file of htmlFiles) {
   const html = fs.readFileSync(file, "utf8");
-  const re = /<script\b([^>]*)>([\s\\S]*?)<\/script\s*>/gi;
+  const re = /<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi;
   let match, index = 0;
   while ((match = re.exec(html))) {
     if (/\bsrc\s*=/.test(match[1])) continue;
