@@ -18,10 +18,10 @@ let checked = 0;
 const failures = [];
 for (const file of htmlFiles) {
   const html = fs.readFileSync(file, "utf8");
-  const re = /<script\\b([^>]*)>([\\s\\S]*?)<\\/script\\s*>/gi;
+  const re = /<script\b([^>]*)>([\s\\S]*?)<\/script\s*>/gi;
   let match, index = 0;
   while ((match = re.exec(html))) {
-    if (/\\bsrc\\s*=/.test(match[1])) continue;
+    if (/\bsrc\s*=/.test(match[1])) continue;
     const code = match[2].trim();
     if (!code) continue;
     checked++;
@@ -29,12 +29,12 @@ for (const file of htmlFiles) {
     fs.writeFileSync(tmp, code);
     const result = spawnSync(process.execPath, ["--check", tmp], { encoding: "utf8" });
     fs.rmSync(tmp, { force: true });
-    if (result.status !== 0) failures.push(`${file} inline script #${++index}:\\n${result.stderr}`);
+    if (result.status !== 0) failures.push(`${file} inline script #${++index}:\n${result.stderr}`);
   }
 }
 console.log(`Checked ${checked} inline JavaScript blocks across ${htmlFiles.length} HTML files.`);
 if (failures.length) {
-  console.error(failures.join("\\n"));
+  console.error(failures.join("\n"));
   process.exit(1);
 }
 
@@ -56,6 +56,6 @@ for (const [label, params] of [
   }
 }
 if (failures.length) {
-  console.error(failures.join("\\n"));
+  console.error(failures.join("\n"));
   process.exit(1);
 }
