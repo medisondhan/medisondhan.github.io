@@ -380,7 +380,7 @@ function displayWorkplace(value){
  };
  return clean(value)||"Information unavailable";
 }
-function enhanceCategoryDetail(item,title){
+async function enhanceCategoryDetail(item,title){
  const type=item.entity_type;
  const config={
   doctor:{kicker:"DOCTOR PROFILE",searchLabel:"Find by specialty, disease or hospital",placeholder:"Specialty, disease or hospital",types:["doctor"],facts:[["SPECIALTY",item.summary?.specialty||item.summary?.specialties||item.details?.specialties],["QUALIFICATION",item.summary?.degrees||item.summary?.degrees_en||item.details?.degrees],["WORKPLACE",displayWorkplace(item.summary?.workplace||item.details?.workplaces?.bn||item.details?.workplaces?.en||item.details?.workplace_facilities)],["LOCATION",item.summary?.district||item.summary?.area]]},
