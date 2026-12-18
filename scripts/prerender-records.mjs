@@ -130,7 +130,24 @@ function render(type, id, record) {
   } else {
     for (const [key, val] of Object.entries(record)) {
       if (isInternalField(key)) continue;
+      // Doctor workplace IDs are internal. Render only the canonical facility
+      // names already resolved by the doctor detail API; never flatten the
+      // workplace_facilities objects because that exposes their internal IDs.
+      if (type === "doctor" && ["workplace_facilities","institution"].includes(key)) continue;
       body += field(labels[key] || key.replaceAll("_"," "), val);
+    }
+    if (type === "doctor") {
+      const workplaces = (Array.isArray(record.workplace_facilities) ? record.workplace_facilities : [])
+        .map(item => {
+          const name = item.name_bn || item.name_en || item.facility_name_bn || item.facility_name_en || "";
+          if (!name || /^dghs-facility-[A-Za-z0-9_-]+$/i.test(String(name).trim())) return "";
+          const location = item.location || [item.area,item.city,item.district].filter(Boolean).join(" · ");
+          return [name,location].filter(Boolean).join(" — ");
+        }).filter(Boolean);
+      const institution = String(record.institution || "").trim();
+      const workplaceText = workplaces.join("\\n") ||
+        (institution && !/^dghs-facility-[A-Za-z0-9_-]+$/i.test(institution) ? institution : "");
+      body += field("Workplace", workplaceText);
     }
   }
   return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
