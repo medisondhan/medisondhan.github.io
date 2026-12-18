@@ -217,7 +217,7 @@ function showGlobalSuggestions(rows,q){
  globalSuggestions.hidden=false;globalQuery.setAttribute("aria-expanded","true");
  globalSearchStatus.textContent=globalSearchMatches.length+"টি প্রাসঙ্গিক ফলাফল পাওয়া গেছে—বিস্তারিত দেখতে নির্বাচন করুন।";
 }
-async async function fetchGlobalResults(q){
+async function fetchGlobalResults(q){
  if(globalSearchAbort)globalSearchAbort.abort();
  globalSearchAbort=new AbortController();
  const url=new URL(API+"/health-platform/search");url.searchParams.set("q",q);url.searchParams.set("limit","20");
@@ -226,7 +226,7 @@ async async function fetchGlobalResults(q){
  if(!response.ok||payload.ok!==true)throw new Error(payload.error||"Search failed");
  return payload.results||[];
 }
-async async function runGlobalSearch(){
+async function runGlobalSearch(){
  const q=globalQuery.value.trim();if(q.length<2)return;
  globalSearchStatus.textContent="সব বিভাগে অনুসন্ধান করা হচ্ছে…";globalSuggestions.hidden=true;
  try{const rows=await fetchGlobalResults(q);showGlobalSuggestions(rows,q)}
