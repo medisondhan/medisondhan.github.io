@@ -9,7 +9,7 @@ on:
       - '.github/workflows/site-js-validation.yml'
   pull_request:
     branches: [main]
-      paths:
+    paths:
       - '**/*.html'
       - '**/*.js'
       - '.github/workflows/site-js-validation.yml'
