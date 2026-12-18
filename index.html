@@ -440,12 +440,22 @@ async function openDetailPage(item,title){
    const parseArray=v=>{if(Array.isArray(v))return v;if(!v)return[];try{const x=JSON.parse(v);return Array.isArray(x)?x:[]}catch{return[]}};
    const workplaceIds=parseArray(r.workplace_ids_json);
    const chambers=parseArray(r.chamber_locations_json);
-   const workplaceRecords=await Promise.all(workplaceIds.slice(0,8).map(async id=>{
-    const facilityId=typeof id==="string"?id:(id.facility_id||id.id||id.workplace_id);
-    if(!facilityId)return null;
-    try{const fu=new URL(API+"/health-platform/detail");fu.searchParams.set("type","facility");fu.searchParams.set("id",facilityId);const fr=await fetch(fu,{cache:"no-store"});const fd=await fr.json();return fr.ok&&fd.ok?fd.record:null}catch{return null}
-   }));
-   const workplaces=workplaceRecords.filter(Boolean).map(x=>[x.name_bn||x.name_en,x.address_bn||x.address_en,x.area,x.district].filter(Boolean).join(" · "));
+   // Doctor detail already resolves workplace IDs against the canonical facilities
+   // table. Use that trusted mapping directly: facility detail is public only for
+   // verified facilities, while linked workplace facilities may still be pending_review.
+   // Fetching /detail?type=facility here caused valid facility IDs to fall through
+   // and be displayed raw even though their names were present in the doctor payload.
+   const workplaceFacilities=parseArray(r.workplace_facilities);
+   const workplaces=workplaceFacilities.map(x=>{
+    const name=x.name_bn||x.name_en||x.facility_name_bn||x.facility_name_en||"";
+    const location=x.location||[x.address_bn||x.address_en,x.area,x.city,x.district].filter(Boolean).join(" · ");
+    return [name,location].filter(Boolean).join(" — ");
+   }).filter(x=>x&&!/^dghs-facility-[A-Za-z0-9_-]+$/i.test(x));
+   // Legacy fallback: retain a real institution label, never expose an internal ID.
+   if(!workplaces.length){
+    const institution=String(r.institution||"").trim();
+    if(institution&&!/^dghs-facility-[A-Za-z0-9_-]+$/i.test(institution))workplaces.push(institution);
+   }
    const resolvedChambers=chambers.map(c=>{
     if(typeof c==="string")return c;
     const phone=c.phone||c.appointment_phone||c.phone_public||r.appointment_phone_public;
