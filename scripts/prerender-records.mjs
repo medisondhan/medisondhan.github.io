@@ -145,7 +145,7 @@ function render(type, id, record) {
           return [name,location].filter(Boolean).join(" — ");
         }).filter(Boolean);
       const institution = String(record.institution || "").trim();
-      const workplaceText = workplaces.join("\\n") ||
+      const workplaceText = workplaces.join("\n") ||
         (institution && !/^dghs-facility-[A-Za-z0-9_-]+$/i.test(institution) ? institution : "");
       body += field("Workplace", workplaceText);
     }
