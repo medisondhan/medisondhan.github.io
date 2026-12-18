@@ -37,3 +37,25 @@ if (failures.length) {
   console.error(failures.join("\\n"));
   process.exit(1);
 }
+
+const apiBase = "https://sjp-website-api.shahjalalpramanik-bpl.workers.dev";
+for (const [label, params] of [
+  ["global search", new URLSearchParams({ q: "paracetamol", limit: "5" })],
+  ["medicine search", new URLSearchParams({ q: "paracetamol", type: "medicine", limit: "5" })],
+]) {
+  const url = apiBase + "/health-platform/search?" + params.toString();
+  try {
+    const response = await fetch(url, { signal: AbortSignal.timeout(15000), cache: "no-store" });
+    const payload = await response.json();
+    if (!response.ok || payload.ok !== true || !Array.isArray(payload.results) || payload.results.length === 0) {
+      throw new Error(`HTTP ${response.status}; API ok=${payload.ok}; results=${payload.results?.length ?? "invalid"}`);
+    }
+    console.log(`PASS: ${label} returned ${payload.results.length} results.`);
+  } catch (error) {
+    failures.push(`API smoke test failed for ${label}: ${error.message}`);
+  }
+}
+if (failures.length) {
+  console.error(failures.join("\\n"));
+  process.exit(1);
+}
