@@ -262,7 +262,7 @@ function renderDetails(item){
   const specs=Array.isArray(d.specialties)?d.specialties.join(" · "):d.specialties;
   const chambers=Array.isArray(d.chambers)?d.chambers:[];
   const chamberHtml=chambers.length?chambers.map((c,i)=>{if(typeof c==="string")return '<article class="chamber-card"><h5>চেম্বার '+(i+1)+'</h5><p>'+esc(c)+'</p>'+(d.appointment_phone_public?'<p><strong>সিরিয়াল/অ্যাপয়েন্টমেন্ট:</strong> <a href="tel:'+esc(d.appointment_phone_public.replace(/[^+0-9]/g,''))+'">'+esc(d.appointment_phone_public)+'</a></p>':'')+'</article>';const name=c.facility_name_bn||c.facility_name||c.name_bn||c.name||c.chamber_name_bn||c.chamber_name||('চেম্বার '+(i+1));const address=c.address_bn||c.address||c.location_bn||c.location||c.address_en;const days=c.days_bn||c.days||c.visiting_days;const hours=c.hours_bn||c.hours||c.visiting_hours;const room=c.room_bn||c.room;const phone=c.phone||c.appointment_phone||c.phone_public||c.appointment_phone_public||d.appointment_phone_public;return '<article class="chamber-card"><h5>'+esc(name)+'</h5>'+(address?'<p><strong>ঠিকানা:</strong> '+esc(address)+'</p>':'')+(room?'<p><strong>রুম:</strong> '+esc(room)+'</p>':'')+(days?'<p><strong>দিন:</strong> '+esc(days)+'</p>':'')+(hours?'<p><strong>সময়:</strong> '+esc(hours)+'</p>':'')+(phone?'<p><strong>সিরিয়াল/অ্যাপয়েন্টমেন্ট:</strong> <a href="tel:'+esc(phone.replace(/[^+0-9]/g,''))+'">'+esc(phone)+'</a></p>':'<p class="unavailable">সিরিয়াল নম্বর: তথ্য পাওয়া যায়নি</p>')+'</article>'}).join(""):(d.appointment_phone_public?'<article class="chamber-card"><h5>সিরিয়াল/অ্যাপয়েন্টমেন্ট</h5><p class="unavailable">চেম্বারের ঠিকানা ও সময়ের তথ্য এখনো যুক্ত হয়নি।</p><p><strong>ফোন:</strong> <a href="tel:'+esc(d.appointment_phone_public.replace(/[^+0-9]/g,''))+'">'+esc(d.appointment_phone_public)+'</a></p></article>':'<p class="unavailable">যাচাইকৃত চেম্বারের তথ্য পাওয়া যায়নি।</p>');
-  parts.push(value("পদবি",d.designation),value("শিক্ষাগত যোগ্যতা",d.degrees),value("বিশেষজ্ঞতা",specs),value("কর্মস্থল",d.workplaces?.bn||d.workplaces?.en||(Array.isArray(d.workplace_facilities)?d.workplace_facilities.map(x=>x.name_bn||x.name_en||x.facility_name_bn||x.facility_name_en||"").filter(n=>n&&!/^dghs-facility-[A-Za-z0-9_-]+$/i.test(String(n).trim())).join(" · "):"")||(!/^dghs-facility-[A-Za-z0-9_-]+$/i.test(String(d.institution||"").trim())?d.institution:"")));
+  parts.push(value("পদবি",d.designation),value("শিক্ষাগত যোগ্যতা",d.degrees),value("বিশেষজ্ঞতা",specs),value("কর্মস্থল",displayWorkplace(d.workplaces?.bn||d.workplaces?.en||d.workplace_facilities||d.institution));
   if(d.source_links?.length)parts.push(block("তথ্যসূত্র",d.source_links.map(s=>'<p><a href="'+esc(s.url)+'" target="_blank" rel="noopener">'+esc(s.label)+'</a></p>').join("")));
   parts.push(block("বিশেষজ্ঞতা দিয়ে ডাক্তার খুঁজুন",'<form id="specialistSearchForm" class="searchrow"><input type="search" minlength="2" maxlength="100" placeholder="বিশেষজ্ঞতা লিখুন (যেমন হৃদরোগ)" required><button type="submit">ডাক্তার খুঁজুন</button></form>'));
   parts.push(block("চেম্বার ও আলাদা সিরিয়াল নম্বর",chamberHtml));
@@ -358,10 +358,32 @@ async function loadDiagnosticPriceList(item,title){
   tbody.replaceChildren(tr);
  }catch(error){tbody.innerHTML='<tr><td colspan="2">এই পরীক্ষার মূল্যতথ্য এখন লোড করা যাচ্ছে না।</td></tr>'}
 }
+function displayWorkplace(value){
+ const known={
+  "dghs-facility-10000756":"Chattogram Medical College Hospital",
+  "dghs-facility-10001618":"Rangpur Medical College Hospital",
+  "dghs-facility-10000056":"Sir Salimullah Medical College & Mitford Hospital",
+  "dghs-facility-10000753":"Chattogram 250 Bed General Hospital",
+  "dghs-facility-10000838":"Sitakunda Upazila Health Complex",
+  "dghs-facility-10035418":"Cox's Bazar Medical College Hospital"
+ };
+ const clean=v=>{
+  if(v==null)return "";
+  if(typeof v==="object"){
+   if(Array.isArray(v))return v.map(clean).filter(Boolean).join(" · ");
+   return clean(v.name_bn||v.name_en||v.facility_name_bn||v.facility_name_en||v.workplace_name||v.institution);
+  }
+  const text=String(v).trim();
+  if(!text)return "";
+  if(/^dghs-facility-[A-Za-z0-9_-]+$/i.test(text))return known[text]||"";
+  return text;
+ };
+ return clean(value)||"Information unavailable";
+}
 function enhanceCategoryDetail(item,title){
  const type=item.entity_type;
  const config={
-  doctor:{kicker:"DOCTOR PROFILE",searchLabel:"Find by specialty, disease or hospital",placeholder:"Specialty, disease or hospital",types:["doctor"],facts:[["SPECIALTY",item.summary?.specialty||item.summary?.specialties||item.details?.specialties],["QUALIFICATION",item.summary?.degrees||item.summary?.degrees_en||item.details?.degrees],["WORKPLACE",item.summary?.workplace||item.details?.workplaces?.bn||item.details?.workplaces?.en],["LOCATION",item.summary?.district||item.summary?.area]]},
+  doctor:{kicker:"DOCTOR PROFILE",searchLabel:"Find by specialty, disease or hospital",placeholder:"Specialty, disease or hospital",types:["doctor"],facts:[["SPECIALTY",item.summary?.specialty||item.summary?.specialties||item.details?.specialties],["QUALIFICATION",item.summary?.degrees||item.summary?.degrees_en||item.details?.degrees],["WORKPLACE",displayWorkplace(item.summary?.workplace||item.details?.workplaces?.bn||item.details?.workplaces?.en||item.details?.workplace_facilities)],["LOCATION",item.summary?.district||item.summary?.area]]},
   facility:{kicker:"HOSPITAL & INSTITUTION",searchLabel:"Find a department, service or related institution",placeholder:"Department, service or institution",types:["facility"],facts:[["TYPE",item.summary?.facility_type||item.summary?.type],["LOCATION",item.summary?.district||item.summary?.area],["ADDRESS",item.details?.address?.bn||item.details?.address?.en],["CONTACT",Array.isArray(item.details?.phones)?item.details.phones.map(x=>typeof x==="string"?x:x.phone||x.number).filter(Boolean).join(", "):""]]},
   diagnostic_test:{kicker:"DIAGNOSTIC INFORMATION",searchLabel:"Find a test or a centre offering this test",placeholder:"Test name or diagnostic centre",types:["diagnostic_test","facility"],facts:[["SAMPLE",item.summary?.sample_type||item.details?.sample_type_bn],["PRICE",item.details?.price?(item.details.price.min!=null&&item.details.price.max!=null?(item.details.price.currency||"BDT")+" "+item.details.price.min+"–"+item.details.price.max:(item.details.price.amount!=null?(item.details.price.currency||"BDT")+" "+item.details.price.amount:"মূল্য সংগ্রহাধীন")):"মূল্য সংগ্রহাধীন"],["REPORT TIME",item.details?.report_time_bn],["CATEGORY",item.summary?.category]]}
  }[type];
