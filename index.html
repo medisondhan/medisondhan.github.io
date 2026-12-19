@@ -450,7 +450,7 @@ async function openDetailPage(item,title){
     ||brands.find(b=>normBrand(b.brand_name_en)===normBrand(item.selectedBrand?.brand_name_en)&&normBrand(b.strength)===normBrand(item.selectedBrand?.strength)&&normBrand(b.dosage_form)===normBrand(item.selectedBrand?.dosage_form))
     ||brands.find(b=>normBrand(b.brand_name_en)===normBrand(item.selectedBrand?.brand_name_en)&&normBrand(b.strength)===normBrand(item.selectedBrand?.strength))
     ||item.selectedBrand;
-   current={...item,details:{...(item.details||{}),generic:{bn:record.generic_name_bn,en:record.generic_name_en},information_bn:record.general_information_bn,information_en:record.general_information_en,warnings_bn:record.warnings_bn,warnings_en:record.warnings_en},selectedBrand:selected,alternatives:[]};
+   current={...item,details:{...(item.details||{}),generic:{bn:record.generic_name_bn,en:record.generic_name_en},image_url:record.image_url||null,information_bn:record.general_information_bn,information_en:record.general_information_en,warnings_bn:record.warnings_bn,warnings_en:record.warnings_en},selectedBrand:selected,alternatives:[]};
   }catch(error){
    document.getElementById("detailBody").innerHTML='<div class="detail-panel"><p class="unavailable">ওষুধের বিস্তারিত তথ্য লোড করা যায়নি: '+esc(error.message)+'</p><p>অনুগ্রহ করে কিছুক্ষণ পর আবার চেষ্টা করুন।</p></div>';
    return;
