@@ -151,16 +151,17 @@
 <div id="globalSuggestions" class="global-suggestions" role="listbox" hidden></div>
 <p id="globalSearchStatus" class="global-search-status" role="status" aria-live="polite">লিখতে শুরু করুন—সব বিভাগের ফলাফল একসঙ্গে দেখানো হবে।</p>
 </section>
-<div class="home-action-grid" aria-label="তথ্য নিবন্ধন ও যোগ করুন"><a class="home-action-card doctor-action" href="/contribute.html?form=doctor"><strong>🩺 ডাক্তার নিবন্ধন</strong><span class="home-action-button">নিবন্ধন করুন →</span></a><a class="home-action-card medicine-action" href="/contribute.html?form=medicine"><strong>💊 ওষুধের তথ্য দিন</strong><span class="home-action-button">তথ্য যোগ করুন →</span></a></div>
+
 <section class="hero"><h1>স্বাস্থ্যসেবার সকল তথ্য,<br><span>এখন একই প্লাটফর্মে</span></h1><p>বাংলাদেশে হাসপাতাল, চিকিৎসক, ডায়াগনস্টিক পরীক্ষা ও ওষুধের তথ্য সহজে খুঁজুন। বাংলা, English অথবা Banglish—আপনার সুবিধামতো লিখুন।</p></section></div></header>
 <main class="wrap">
 <section class="directory" aria-label="সেবা নির্বাচন">
 <h2>আপনি কী খুঁজছেন?</h2>
 <p class="muted">প্রথমে আপনার প্রয়োজনীয় বিভাগে চাপ দিন। এরপর সেই বিভাগের জন্য আলাদা সার্চ অপশন আসবে।</p>
 <div class="category-grid">
-<button class="category-card doctor-card" type="button" data-type="doctor" data-placeholder="ডাক্তারের নাম বা বিশেষজ্ঞতা লিখুন"><span class="category-icon">🩺</span><strong>ডাক্তার খুঁজুন</strong><small>ডাক্তারের নাম, বিশেষজ্ঞতা বা বিভাগ</small><span class="card-action">ডাক্তার খুঁজুন →</span></button>
 <button class="category-card medicine-card" type="button" data-type="medicine" data-placeholder="ওষুধ, জেনেরিক, ব্র্যান্ড বা কোম্পানির নাম লিখুন"><span class="category-icon">💊</span><strong>ওষুধ খুঁজুন</strong><small>ওষুধ, জেনেরিক, ব্র্যান্ড বা কোম্পানির নাম</small><span class="card-action">ওষুধ খুঁজুন →</span></button>
+<button class="category-card doctor-card" type="button" data-type="doctor" data-placeholder="ডাক্তারের নাম বা বিশেষজ্ঞতা লিখুন"><span class="category-icon">🩺</span><strong>ডাক্তার খুঁজুন</strong><small>ডাক্তারের নাম, বিশেষজ্ঞতা বা বিভাগ</small><span class="card-action">ডাক্তার খুঁজুন →</span></button>
 <button class="category-card diagnostic-card" type="button" data-type="facility" data-facility-type="diagnostic_center" data-placeholder="ডায়াগনস্টিক সেন্টারের নাম বা এলাকা লিখুন"><span class="category-icon">🏥</span><strong>ডায়াগনস্টিক সেন্টার</strong><small>সেন্টারের নাম, ঠিকানা ও সেবা</small><span class="card-action">সেন্টার খুঁজুন →</span></button>
+<button class="category-card facility-card" type="button" data-type="emergency_service" data-placeholder="অ্যাম্বুলেন্স সেবা বা এলাকার নাম লিখুন"><span class="category-icon">🚑</span><strong>অ্যাম্বুলেন্স খুঁজুন</strong><small>অ্যাম্বুলেন্স সেবা ও জরুরি যোগাযোগের তথ্য</small><span class="card-action">অ্যাম্বুলেন্স খুঁজুন →</span></button>
 <button class="category-card diagnostic-card" type="button" data-type="diagnostic_test" data-placeholder="টেস্টের নাম লিখুন"><span class="category-icon">🧪</span><strong>টেস্ট খুঁজুন</strong><small>পরীক্ষার নাম, কারণ ও প্রস্তুতি</small><span class="card-action">টেস্ট খুঁজুন →</span></button>
 <a class="other-category" href="/diagnostic-tests.html" aria-label="ডায়াগনস্টিক পরীক্ষার মূল্যতালিকা দেখুন">৳ টেস্টের মূল্যতালিকা দেখুন →</a>
 <button class="category-card facility-card" type="button" data-type="facility" data-placeholder="হাসপাতাল বা প্রতিষ্ঠানের নাম লিখুন"><span class="category-icon">🏥</span><strong>হাসপাতাল ও প্রতিষ্ঠান</strong><small>হাসপাতাল, ক্লিনিক ও চিকিৎসাকেন্দ্র</small><span class="card-action">প্রতিষ্ঠান খুঁজুন →</span></button>
@@ -169,6 +170,7 @@
 <button class="other-category" type="button" data-type="health_article" data-placeholder="স্বাস্থ্যবিষয়ক তথ্য লিখুন">📚 স্বাস্থ্যতথ্য</button>
 <button class="other-category" type="button" data-type="emergency_service" data-placeholder="জরুরি সেবার নাম লিখুন">🚨 জরুরি সেবা</button>
 </div>
+<div class="home-action-grid" aria-label="তথ্য নিবন্ধন ও যোগ করুন"><a class="home-action-card doctor-action" href="/contribute.html?form=doctor"><strong>🩺 ডাক্তার নিবন্ধন</strong><span class="home-action-button">নিবন্ধন করুন →</span></a><a class="home-action-card medicine-action" href="/contribute.html?form=medicine"><strong>💊 ওষুধের তথ্য দিন</strong><span class="home-action-button">তথ্য যোগ করুন →</span></a></div>
 <div id="searchPanel" class="search-panel" hidden>
 <div class="search-heading"><div><span id="selectedIcon">🔎</span> <strong id="selectedTitle">অনুসন্ধান</strong><p id="selectedHelp" class="muted">নিচে লিখে খুঁজুন</p></div><button id="closeSearch" class="close-search" type="button" aria-label="Close search">✕</button></div>
 <form id="searchForm" class="searchrow"><input id="query" type="search" minlength="2" maxlength="100" placeholder="নাম লিখুন" autocomplete="off" required><button type="submit">Search</button></form>
