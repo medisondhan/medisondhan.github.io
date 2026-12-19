@@ -497,6 +497,19 @@ async function openDetailPage(item,title){
    return;
   }
  }
+ if(current.entity_type==="facility"){
+  try{
+   const u=new URL(API+"/health-platform/detail");u.searchParams.set("type","facility");u.searchParams.set("id",item.entity_id);
+   const response=await fetch(u,{cache:"no-store"}),payload=await response.json();
+   if(!response.ok||!payload.ok)throw new Error(payload.error||"প্রতিষ্ঠানের তথ্য পাওয়া যায়নি");
+   const r=payload.record||{};
+   const parseJson=(v,fallback)=>{if(Array.isArray(v)||typeof v==="object"&&v!==null)return v;if(!v)return fallback;try{return JSON.parse(v)}catch{return fallback}};
+   current={...current,details:{...(current.details||{}),image_url:r.image_url||null,address:{bn:r.address_bn||null,en:r.address_en||null},phones:parseJson(r.phone_public_json,[]),services:parseJson(r.services_json,[]),opening_hours:parseJson(r.opening_hours_json,null),coordinates:r.latitude!=null&&r.longitude!=null?{latitude:r.latitude,longitude:r.longitude}:null,website:r.website||null,upazila:r.upazila||null,area:r.area||null,city:r.city||null,district:r.district||null}};
+  }catch(error){
+   document.getElementById("detailBody").innerHTML='<div class="detail-panel"><p class="unavailable">প্রতিষ্ঠানের বিস্তারিত তথ্য লোড করা যায়নি: '+esc(error.message)+'</p></div>';
+   return;
+  }
+ }
  const subtitle=[current.summary?.designation_en,current.summary?.degrees_en,current.summary?.generic_en,current.summary?.strength].filter(Boolean).join(" · ");
  detailPage.querySelector(".detail-subtitle").textContent=subtitle||"";
  document.getElementById("detailBody").innerHTML=renderDetails(current);
