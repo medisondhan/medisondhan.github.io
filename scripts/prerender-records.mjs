@@ -56,7 +56,7 @@ function valueText(value) {
   return flatten(parsed).join("\n");
 }
 function isInternalField(key) {
-  return key === "id" || key === "verified_brands" || key === "last_verified_at" ||
+  return key === "id" || key === "verified_brands" || key === "last_verified_at" || key === "profile_image" ||
     /(^|_)(source|citation|reference_url|reference_name|internal|raw|debug)(_|$)/i.test(key) ||
     /(^|_)(id|ids)(_json)?$/i.test(key) ||
     /^(created_at|updated_at|reviewed_at|verification_status|review_status|currency)$/i.test(key);
@@ -128,6 +128,12 @@ function render(type, id, record) {
     body += '<h2>Verified Brands (' + brands.length + ')</h2><p>Open an individual brand page to view its complete product information and all 13 clinical sections.</p>' + brands.map(brand => brandIndexHtml(brand, brand.id ? SITE + "/records/medicine/" + encodeURIComponent(id) + "/brands/" + encodeURIComponent(String(brand.id)) + "/" : '')).join("");
     body = '<p class="notice">Do not use this medicine without the advice of a registered physician.</p>' + body;
   } else {
+    if (type === "doctor") {
+      const photo = String(record.profile_image || "");
+      if (photo.startsWith("data:image/") || /^https:/i.test(photo)) {
+        body += '<div class="doctor-profile-photo"><img src="' + esc(photo) + '" alt="' + esc(name) + '" loading="eager"></div>';
+      }
+    }
     for (const [key, val] of Object.entries(record)) {
       if (isInternalField(key)) continue;
       // Doctor workplace IDs are internal. Render only the canonical facility
@@ -154,7 +160,7 @@ function render(type, id, record) {
     '<title>' + esc(name + " | " + titleFor[type] + " | MediSondhan") + '</title><meta name="description" content="' + esc(description) + '">' +
     '<link rel="canonical" href="' + esc(canonical) + '"><meta name="robots" content="index,follow">' +
     '<script type="application/ld+json">' + JSON.stringify(graph).replace(/</g,"\\u003c") + '</script>' +
-    '<style>body{margin:0;background:#f2f7f8;color:#17354a;font:16px/1.7 system-ui,sans-serif}.top{background:linear-gradient(125deg,#084d5c,#087f83,#23679a);color:white;padding:28px max(18px,calc((100% - 900px)/2))}.top a{color:white}.wrap{max-width:900px;margin:24px auto;padding:0 16px}.panel{background:white;border-radius:16px;padding:24px}.field{padding:10px 0;border-bottom:1px solid #e5edef}.field h2{font-size:15px;color:#617987;margin:0}.field p{white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0}.brand{border:1px solid #dce8ec;border-radius:12px;padding:14px;margin:14px 0}.brand h2{margin-top:0}.profiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.profiles details{border:1px solid #d6e6e9;border-radius:10px;background:#f7fbfb}.profiles summary{padding:10px;cursor:pointer;font-weight:700;color:#176b6c}.profiles details div{padding:10px;white-space:pre-wrap;overflow-wrap:anywhere;border-top:1px solid #e3edef}.notice{background:#fff3e8;padding:12px;border-radius:8px;font-weight:700}.foot{text-align:center;color:#718692;font-size:13px;padding:20px 12px 32px}.foot a{color:#087f83;text-decoration:none;margin:0 7px;display:inline-block}@media(max-width:600px){.panel{padding:16px}.profiles{grid-template-columns:1fr}}</style></head><body>' +
+    '<style>body{margin:0;background:#f2f7f8;color:#17354a;font:16px/1.7 system-ui,sans-serif}.top{background:linear-gradient(125deg,#084d5c,#087f83,#23679a);color:white;padding:28px max(18px,calc((100% - 900px)/2))}.top a{color:white}.wrap{max-width:900px;margin:24px auto;padding:0 16px}.panel{background:white;border-radius:16px;padding:24px}.doctor-profile-photo{margin:0 0 20px;text-align:center}.doctor-profile-photo img{display:block;width:min(220px,60vw);height:220px;object-fit:cover;border-radius:18px;margin:auto;border:1px solid #dce8ec;background:#f2f7f8}.field{padding:10px 0;border-bottom:1px solid #e5edef}.field h2{font-size:15px;color:#617987;margin:0}.field p{white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0}.brand{border:1px solid #dce8ec;border-radius:12px;padding:14px;margin:14px 0}.brand h2{margin-top:0}.profiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.profiles details{border:1px solid #d6e6e9;border-radius:10px;background:#f7fbfb}.profiles summary{padding:10px;cursor:pointer;font-weight:700;color:#176b6c}.profiles details div{padding:10px;white-space:pre-wrap;overflow-wrap:anywhere;border-top:1px solid #e3edef}.notice{background:#fff3e8;padding:12px;border-radius:8px;font-weight:700}.foot{text-align:center;color:#718692;font-size:13px;padding:20px 12px 32px}.foot a{color:#087f83;text-decoration:none;margin:0 7px;display:inline-block}@media(max-width:600px){.panel{padding:16px}.profiles{grid-template-columns:1fr}}</style></head><body>' +
     '<header class="top"><a href="' + SITE + '/">← MediSondhan Home</a><h1>' + esc(name) + '</h1><div>Verified Health Catalogue · MediSondhan</div></header>' +
     '<main class="wrap"><article class="panel">' + (body || "<p>No additional details are available.</p>") + '</article></main>' + siteFooter + '</body></html>';
 }
