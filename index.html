@@ -269,6 +269,7 @@ function renderDetails(item){
   parts.push(block("চেম্বার ও আলাদা সিরিয়াল নম্বর",chamberHtml));
  }else if(item.entity_type==="medicine"){
   const selectedBrand=item.selectedBrand||null;
+  const productPhoto=String(selectedBrand?.image_url||d.image_url||"");if(productPhoto&&(/^(data:image\\/(?:webp|png|jpeg);base64,|https:\\/\\/)/i).test(productPhoto))parts.push('<div style="margin:0 0 18px;text-align:center"><img src="'+esc(productPhoto)+'" alt="ওষুধের ছবি" loading="lazy" style="max-width:180px;max-height:180px;object-fit:contain;border-radius:12px"></div>');
   if(!selectedBrand)parts.push(value("Generic",d.generic?.en||item.summary?.generic_en||item.summary?.generic));
   if(selectedBrand){
    const genericName=d.generic?.en||item.summary?.generic_en||"Information unavailable";
@@ -315,6 +316,7 @@ function renderDetails(item){
    parts.push(block("Verified brands with the same generic",brandHtml));
   }
  }else if(item.entity_type==="facility"){
+  const facilityPhoto=String(d.image_url||"");if(facilityPhoto&&(/^(data:image\\/(?:webp|png|jpeg);base64,|https:\\/\\/)/i).test(facilityPhoto))parts.push('<div style="margin:0 0 18px;text-align:center"><img src="'+esc(facilityPhoto)+'" alt="প্রতিষ্ঠানের ছবি" loading="lazy" style="max-width:220px;max-height:160px;object-fit:contain;border-radius:12px"></div>');
   parts.push(value("পূর্ণ ঠিকানা",d.address?.bn||d.address?.en));
   const phones=Array.isArray(d.phones)?d.phones:[];
   const phoneText=phones.map(p=>typeof p==="string"?p:(p?.phone||p?.number||p?.label||"")).filter(Boolean).join(" · ");
