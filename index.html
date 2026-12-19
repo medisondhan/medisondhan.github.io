@@ -259,7 +259,7 @@ function renderDetails(item){
  const value=(label,v)=>detailValue(label,v);
  const englishValue=(label,v)=>'<p><strong>'+esc(label)+' :</strong> '+(v!==null&&v!==undefined&&String(v).trim()?esc(v):'<span class="unavailable">Information unavailable</span>')+'</p>';
  if(item.entity_type==="doctor"){
-  const photo=String(d.profile_image||"");if(photo&&(/^(data:image\\/(?:webp|png|jpeg);base64,|https:\\/\\/)/i).test(photo))parts.push('<div class="doctor-profile-photo" style="margin:0 0 18px;text-align:center"><img src="'+esc(photo)+'" alt="'+esc(item.display_bn||item.display_en||"ডাক্তারের ছবি")+'" loading="lazy" style="max-width:180px;max-height:180px;object-fit:cover;border-radius:16px"></div>');
+  const photo=String(d.profile_image||"");if(photo&&(photo.startsWith("data:image/")||/^https:/i.test(photo)))parts.push('<div class="doctor-profile-photo" style="margin:0 0 18px;text-align:center"><img src="'+esc(photo)+'" alt="'+esc(item.display_bn||item.display_en||"ডাক্তারের ছবি")+'" loading="lazy" style="max-width:180px;max-height:180px;object-fit:cover;border-radius:16px"></div>');
   const specs=Array.isArray(d.specialties)?d.specialties.join(" · "):d.specialties;
   const chambers=Array.isArray(d.chambers)?d.chambers:[];
   const chamberHtml=chambers.length?chambers.map((c,i)=>{if(typeof c==="string")return '<article class="chamber-card"><h5>চেম্বার '+(i+1)+'</h5><p>'+esc(c)+'</p>'+(d.appointment_phone_public?'<p><strong>সিরিয়াল/অ্যাপয়েন্টমেন্ট:</strong> <a href="tel:'+esc(d.appointment_phone_public.replace(/[^+0-9]/g,''))+'">'+esc(d.appointment_phone_public)+'</a></p>':'')+'</article>';const name=c.facility_name_bn||c.facility_name||c.name_bn||c.name||c.chamber_name_bn||c.chamber_name||('চেম্বার '+(i+1));const address=c.address_bn||c.address||c.location_bn||c.location||c.address_en;const days=c.days_bn||c.days||c.visiting_days;const hours=c.hours_bn||c.hours||c.visiting_hours;const room=c.room_bn||c.room;const phone=c.phone||c.appointment_phone||c.phone_public||c.appointment_phone_public||d.appointment_phone_public;return '<article class="chamber-card"><h5>'+esc(name)+'</h5>'+(address?'<p><strong>ঠিকানা:</strong> '+esc(address)+'</p>':'')+(room?'<p><strong>রুম:</strong> '+esc(room)+'</p>':'')+(days?'<p><strong>দিন:</strong> '+esc(days)+'</p>':'')+(hours?'<p><strong>সময়:</strong> '+esc(hours)+'</p>':'')+(phone?'<p><strong>সিরিয়াল/অ্যাপয়েন্টমেন্ট:</strong> <a href="tel:'+esc(phone.replace(/[^+0-9]/g,''))+'">'+esc(phone)+'</a></p>':'<p class="unavailable">সিরিয়াল নম্বর: তথ্য পাওয়া যায়নি</p>')+'</article>'}).join(""):(d.appointment_phone_public?'<article class="chamber-card"><h5>সিরিয়াল/অ্যাপয়েন্টমেন্ট</h5><p class="unavailable">চেম্বারের ঠিকানা ও সময়ের তথ্য এখনো যুক্ত হয়নি।</p><p><strong>ফোন:</strong> <a href="tel:'+esc(d.appointment_phone_public.replace(/[^+0-9]/g,''))+'">'+esc(d.appointment_phone_public)+'</a></p></article>':'<p class="unavailable">যাচাইকৃত চেম্বারের তথ্য পাওয়া যায়নি।</p>');
@@ -269,7 +269,7 @@ function renderDetails(item){
   parts.push(block("চেম্বার ও আলাদা সিরিয়াল নম্বর",chamberHtml));
  }else if(item.entity_type==="medicine"){
   const selectedBrand=item.selectedBrand||null;
-  const productPhoto=String(selectedBrand?.image_url||d.image_url||"");if(productPhoto&&(/^(data:image\\/(?:webp|png|jpeg);base64,|https:\\/\\/)/i).test(productPhoto))parts.push('<div style="margin:0 0 18px;text-align:center"><img src="'+esc(productPhoto)+'" alt="ওষুধের ছবি" loading="lazy" style="max-width:180px;max-height:180px;object-fit:contain;border-radius:12px"></div>');
+  const productPhoto=String(selectedBrand?.image_url||d.image_url||"");if(productPhoto&&(productPhoto.startsWith("data:image/")||/^https:/i.test(productPhoto)))parts.push('<div style="margin:0 0 18px;text-align:center"><img src="'+esc(productPhoto)+'" alt="ওষুধের ছবি" loading="lazy" style="max-width:180px;max-height:180px;object-fit:contain;border-radius:12px"></div>');
   if(!selectedBrand)parts.push(value("Generic",d.generic?.en||item.summary?.generic_en||item.summary?.generic));
   if(selectedBrand){
    const genericName=d.generic?.en||item.summary?.generic_en||"Information unavailable";
@@ -316,7 +316,7 @@ function renderDetails(item){
    parts.push(block("Verified brands with the same generic",brandHtml));
   }
  }else if(item.entity_type==="facility"){
-  const facilityPhoto=String(d.image_url||"");if(facilityPhoto&&(/^(data:image\\/(?:webp|png|jpeg);base64,|https:\\/\\/)/i).test(facilityPhoto))parts.push('<div style="margin:0 0 18px;text-align:center"><img src="'+esc(facilityPhoto)+'" alt="প্রতিষ্ঠানের ছবি" loading="lazy" style="max-width:220px;max-height:160px;object-fit:contain;border-radius:12px"></div>');
+  const facilityPhoto=String(d.image_url||"");if(facilityPhoto&&(facilityPhoto.startsWith("data:image/")||/^https:/i.test(facilityPhoto)))parts.push('<div style="margin:0 0 18px;text-align:center"><img src="'+esc(facilityPhoto)+'" alt="প্রতিষ্ঠানের ছবি" loading="lazy" style="max-width:220px;max-height:160px;object-fit:contain;border-radius:12px"></div>');
   parts.push(value("পূর্ণ ঠিকানা",d.address?.bn||d.address?.en));
   const phones=Array.isArray(d.phones)?d.phones:[];
   const phoneText=phones.map(p=>typeof p==="string"?p:(p?.phone||p?.number||p?.label||"")).filter(Boolean).join(" · ");
