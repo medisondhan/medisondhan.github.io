@@ -128,6 +128,17 @@
 @keyframes sjp-announcement-scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 @media(prefers-reduced-motion:reduce){.sjp-announcement-track{animation:none}.sjp-announcement-copy{white-space:normal}}
 @media(max-width:600px){.sjp-announcement{gap:7px;min-height:42px;padding:6px 9px}.sjp-announcement-label{font-size:10px;padding:5px 7px}.sjp-announcement-copy{font-size:11px;padding-right:44px}.sjp-announcement-pause{font-size:10px;padding:5px 7px}}
+
+/* Homepage ambulance and health-information actions */
+.other-categories{display:grid;grid-template-columns:1fr;gap:12px;margin-top:16px}
+.ambulance-card{width:100%;min-height:118px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto auto;column-gap:15px;row-gap:3px;align-items:center;border:1px solid #cce4e5;border-top:5px solid #d69a35;background:linear-gradient(110deg,#fff9ed,#f1fbfa);padding:17px 21px}
+.ambulance-card .category-icon{grid-column:1;grid-row:1/3;font-size:38px}
+.ambulance-card strong{grid-column:2;grid-row:1;font-size:22px}
+.ambulance-card small{grid-column:2;grid-row:2;font-size:14px}
+.ambulance-card .card-action{grid-column:3;grid-row:1/3;white-space:nowrap;font-size:14px}
+.health-info-button{width:100%;min-height:58px;padding:14px 18px;border:1px solid #b9d9e3;border-left:5px solid #4387c5;border-radius:13px;background:linear-gradient(90deg,#edf7ff,#f8fbff);color:#245b78;text-align:center;font-size:16px;font-weight:850;letter-spacing:.01em;box-shadow:0 5px 14px #123e5010}
+.health-info-button:hover{background:#e5f2fc;border-color:#4387c5}
+@media(max-width:600px){.ambulance-card{min-height:112px;padding:15px;column-gap:11px}.ambulance-card strong{font-size:19px}.ambulance-card small{font-size:12px}.ambulance-card .category-icon{font-size:34px}.ambulance-card .card-action{font-size:12px}.health-info-button{min-height:60px;font-size:16px}}
 </style>
 <section class="sjp-announcement" aria-label="উন্নয়ন কার্যক্রম সংক্রান্ত বিজ্ঞপ্তি">
   <span class="sjp-announcement-label">📢 বিজ্ঞপ্তি</span>
@@ -166,8 +177,8 @@
 <button class="category-card facility-card" type="button" data-type="facility" data-placeholder="হাসপাতাল বা প্রতিষ্ঠানের নাম লিখুন"><span class="category-icon">🏥</span><strong>হাসপাতাল ও প্রতিষ্ঠান</strong><small>হাসপাতাল, ক্লিনিক ও চিকিৎসাকেন্দ্র</small><span class="card-action">প্রতিষ্ঠান খুঁজুন →</span></button>
 </div>
 <div class="other-categories">
-<button class="other-category" type="button" data-type="health_article" data-placeholder="স্বাস্থ্যবিষয়ক তথ্য লিখুন">📚 স্বাস্থ্যতথ্য</button>
-<button class="other-category" type="button" data-type="emergency_service" data-placeholder="অ্যাম্বুলেন্স সেবা বা এলাকার নাম লিখুন">🚑 অ্যাম্বুলেন্স খুঁজুন</button>
+<button class="category-card ambulance-card" type="button" data-type="emergency_service" data-placeholder="অ্যাম্বুলেন্স সেবা বা এলাকার নাম লিখুন"><span class="category-icon">🚑</span><strong>অ্যাম্বুলেন্স খুঁজুন</strong><small>আপনার এলাকার অ্যাম্বুলেন্স সেবা খুঁজুন</small><span class="card-action">অ্যাম্বুলেন্স খুঁজুন →</span></button>
+<button class="other-category health-info-button" type="button" data-type="health_article" data-placeholder="স্বাস্থ্যবিষয়ক তথ্য লিখুন">📚 স্বাস্থ্যতথ্য</button>
 </div>
 <div class="home-action-grid" aria-label="তথ্য নিবন্ধন ও যোগ করুন"><a class="home-action-card doctor-action" href="/contribute.html?form=doctor"><strong>🩺 ডাক্তার নিবন্ধন</strong><span class="home-action-button">নিবন্ধন করুন →</span></a><a class="home-action-card medicine-action" href="/contribute.html?form=medicine"><strong>💊 ওষুধের তথ্য দিন</strong><span class="home-action-button">তথ্য যোগ করুন →</span></a></div>
 <div id="searchPanel" class="search-panel" hidden>
