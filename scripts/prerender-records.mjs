@@ -5,9 +5,17 @@ const API = process.env.MEDISONDHAN_API || "https://sjp-website-api.shahjalalpra
 const SITE = "https://medisondhan.github.io";
 // Include the public trust, contact, and policy pages in every sitemap refresh.
 const types = new Set(["doctor", "facility", "diagnostic_test", "medicine"]);
-const basePages = ["", "hospitals.html", "doctors", "diagnostic-tests.html", "medicines.html", "ambulance.html", "about.html", "contact.html", "privacy-policy.html", "terms.html", "medical-disclaimer.html", "report.html"].map(p => SITE + "/" + p);
-const siteFooter = '<footer class="foot">MediSondhan · A Product of SJP Technologies<br><nav><a href="/about.html">About</a><a href="/contact.html">Contact</a><a href="/privacy-policy.html">Privacy Policy</a><a href="/terms.html">Terms of Use</a><a href="/medical-disclaimer.html">Medical Disclaimer</a><a href="/report.html">Feedback & Reports</a></nav></footer>';
+const basePages = ["", "hospitals.html", "doctors", "diagnostic-tests.html", "medicines.html", "ambulance.html", "about.html", "contact.html", "privacy-policy.html", "terms.html", "medical-disclaimer.html", "editorial-policy.html", "report.html"].map(p => SITE + "/" + p);
+const siteFooter = '<footer class="foot">MediSondhan · A Product of SJP Technologies<br><nav><a href="/about.html">About</a><a href="/contact.html">Contact</a><a href="/privacy-policy.html">Privacy Policy</a><a href="/terms.html">Terms of Use</a><a href="/medical-disclaimer.html">Medical Disclaimer</a><a href="/editorial-policy.html">Editorial Policy</a><a href="/report.html">Feedback & Reports</a></nav></footer>';
 const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+function reviewedNote(record) {
+  const raw = record.last_verified_at;
+  if (!raw) return "";
+  const date = new Date(raw);
+  if (!Number.isFinite(date.getTime())) return "";
+  const formatted = new Intl.DateTimeFormat("en-GB", { day:"2-digit", month:"short", year:"numeric", timeZone:"UTC" }).format(date);
+  return '<p class="reviewed-note">Last verified: ' + esc(formatted) + '</p>';
+}
 const titleFor = { doctor:"Doctor Details", facility:"Hospital & Healthcare Facility Details", diagnostic_test:"Diagnostic Test Details", medicine:"Medicine Details" };
 const labels = {
   name_bn:"নাম", name_en:"Name", generic_name_bn:"Generic Name", generic_name_en:"Generic Name",
@@ -132,7 +140,7 @@ function render(type, id, record) {
   // Do not emit Drug as Product structured data: Google requires offers, review, or aggregateRating for Product rich results. MediSondhan does not fabricate these values.
   let body = "";
   if (type === "medicine") {
-    body += field("Generic Name", record.generic_name_en || record.generic_name_bn);
+    body += reviewedNote(record) + field("Generic Name", record.generic_name_en || record.generic_name_bn);
     body += field("Dosage Form", record.dosage_form) + field("Strength", record.strength);
     body += field("General Information", record.general_information_en);
     body += field("Warnings", record.warnings_en);
@@ -140,6 +148,7 @@ function render(type, id, record) {
     body += '<h2>Verified Brands (' + brands.length + ')</h2><p>Open an individual brand page to view its complete product information and all 13 clinical sections.</p>' + brands.map(brand => brandIndexHtml(brand, brand.id ? SITE + "/records/medicine/" + encodeURIComponent(id) + "/brands/" + encodeURIComponent(brandSlug(brand)) + "/" : '')).join("");
     body = '<p class="notice">Do not use this medicine without the advice of a registered physician.</p>' + body;
   } else {
+    body += reviewedNote(record);
     if (type === "doctor") {
       const photo = String(record.profile_image || "");
       const validPhoto = photo.startsWith("data:image/") || /^https:/i.test(photo);
@@ -175,7 +184,7 @@ function render(type, id, record) {
     '<title>' + esc(name + " | " + titleFor[type] + " | MediSondhan") + '</title><meta name="description" content="' + esc(description) + '">' +
     '<link rel="canonical" href="' + esc(canonical) + '"><meta name="robots" content="index,follow">' +
     '<script type="application/ld+json">' + JSON.stringify(graph).replace(/</g,"\\u003c") + '</script>' +
-    '<style>body{margin:0;background:#f2f7f8;color:#17354a;font:16px/1.7 system-ui,sans-serif}.top{background:linear-gradient(125deg,#084d5c,#087f83,#23679a);color:white;padding:28px max(18px,calc((100% - 900px)/2))}.top a{color:white}.wrap{max-width:900px;margin:24px auto;padding:0 16px}.panel{background:white;border-radius:16px;padding:24px}.doctor-photo-panel{display:flex;justify-content:center;margin:0 0 22px}.doctor-photo-panel img{display:block;width:min(220px,60vw);height:220px;object-fit:cover;border-radius:18px;border:1px solid #dce8ec;background:#f2f7f8}.doctor-photo-placeholder{width:min(220px,60vw);height:220px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;border:1px dashed #9bb8c1;border-radius:18px;background:#f2f7f8;color:#456575}.doctor-photo-placeholder span{font-size:56px}.doctor-photo-placeholder strong{font-size:16px}.doctor-photo-placeholder small{font-size:12px}.field{padding:10px 0;border-bottom:1px solid #e5edef}.field h2{font-size:15px;color:#617987;margin:0}.field p{white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0}.brand{border:1px solid #dce8ec;border-radius:12px;padding:14px;margin:14px 0}.brand h2{margin-top:0}.profiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.profiles details{border:1px solid #d6e6e9;border-radius:10px;background:#f7fbfb}.profiles summary{padding:10px;cursor:pointer;font-weight:700;color:#176b6c}.profiles details div{padding:10px;white-space:pre-wrap;overflow-wrap:anywhere;border-top:1px solid #e3edef}.notice{background:#fff3e8;padding:12px;border-radius:8px;font-weight:700}.foot{text-align:center;color:#718692;font-size:13px;padding:20px 12px 32px}.foot a{color:#087f83;text-decoration:none;margin:0 7px;display:inline-block}@media(max-width:600px){.panel{padding:16px}.profiles{grid-template-columns:1fr}}</style></head><body>' +
+    '<style>body{margin:0;background:#f2f7f8;color:#17354a;font:16px/1.7 system-ui,sans-serif}.top{background:linear-gradient(125deg,#084d5c,#087f83,#23679a);color:white;padding:28px max(18px,calc((100% - 900px)/2))}.top a{color:white}.wrap{max-width:900px;margin:24px auto;padding:0 16px}.panel{background:white;border-radius:16px;padding:24px}.doctor-photo-panel{display:flex;justify-content:center;margin:0 0 22px}.doctor-photo-panel img{display:block;width:min(220px,60vw);height:220px;object-fit:cover;border-radius:18px;border:1px solid #dce8ec;background:#f2f7f8}.doctor-photo-placeholder{width:min(220px,60vw);height:220px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;border:1px dashed #9bb8c1;border-radius:18px;background:#f2f7f8;color:#456575}.doctor-photo-placeholder span{font-size:56px}.doctor-photo-placeholder strong{font-size:16px}.doctor-photo-placeholder small{font-size:12px}.field{padding:10px 0;border-bottom:1px solid #e5edef}.field h2{font-size:15px;color:#617987;margin:0}.field p{white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0}.brand{border:1px solid #dce8ec;border-radius:12px;padding:14px;margin:14px 0}.brand h2{margin-top:0}.profiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.profiles details{border:1px solid #d6e6e9;border-radius:10px;background:#f7fbfb}.profiles summary{padding:10px;cursor:pointer;font-weight:700;color:#176b6c}.profiles details div{padding:10px;white-space:pre-wrap;overflow-wrap:anywhere;border-top:1px solid #e3edef}.notice{background:#fff3e8;padding:12px;border-radius:8px;font-weight:700}.reviewed-note{font-size:13px;color:#526777;background:#f0f7f7;border-left:3px solid #087f83;padding:8px 12px;border-radius:6px}.foot{text-align:center;color:#718692;font-size:13px;padding:20px 12px 32px}.foot a{color:#087f83;text-decoration:none;margin:0 7px;display:inline-block}@media(max-width:600px){.panel{padding:16px}.profiles{grid-template-columns:1fr}}</style></head><body>' +
     '<header class="top"><a href="' + SITE + '/">← MediSondhan Home</a><h1>' + esc(name) + '</h1><div>Verified Health Catalogue · MediSondhan</div></header>' +
     '<main class="wrap"><article class="panel">' + (body || "<p>No additional details are available.</p>") + '</article></main>' + siteFooter + '</body></html>';
 }
@@ -198,7 +207,7 @@ function renderBrandPage(genericId, generic, brand, brandId) {
       : {"@type":"Offer","priceCurrency":"BDT","price":priceMin};
   }
   const graph = {"@context":"https://schema.org","@graph":[{"@type":"WebPage",name:title,description,url:canonical,mainEntity:product},product]};
-  const body = '<p><a href="' + esc(SITE + "/records/medicine/" + encodeURIComponent(genericId) + "/") + '">View all verified brands of ' + esc(genericName) + '</a></p>' +
+  const body = reviewedNote(brand) + '<p><a href="' + esc(SITE + "/records/medicine/" + encodeURIComponent(genericId) + "/") + '">View all verified brands of ' + esc(genericName) + '</a></p>' +
     '<p class="notice">Do not use this medicine without the advice of a registered physician.</p>' +
     brandHtml(brand);
   return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
