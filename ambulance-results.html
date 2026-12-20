@@ -26,15 +26,14 @@ const summary=document.getElementById("summary"),results=document.getElementById
 document.getElementById("backLink").href="ambulance.html?district="+encodeURIComponent(district);
 const esc=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 async function load(){
- if(!district){summary.textContent="জেলা নির্বাচন করা হয়নি।";results.innerHTML='<article class="panel">অনুসন্ধান শুরু করতে অ্যাম্বুলেন্স অনুসন্ধান পৃষ্ঠায় ফিরে জেলা নির্বাচন করুন।</article>';return}
- summary.textContent="জেলা: "+district+" · অনুসন্ধান: "+query;
+ summary.textContent=(district?"জেলা: "+district+" · ":"সারা দেশে · ")+"অনুসন্ধান: "+query;
  try{
-  const url=new URL(API+"/health-platform/search");url.searchParams.set("q",query);url.searchParams.set("type","emergency_service");url.searchParams.set("district",district);url.searchParams.set("limit","30");
+  const url=new URL(API+"/health-platform/search");url.searchParams.set("q",query);url.searchParams.set("type","emergency_service");if(district)url.searchParams.set("district",district);url.searchParams.set("limit","30");
   const response=await fetch(url,{cache:"no-store"}),payload=await response.json();
   if(!response.ok||payload.ok!==true)throw new Error(payload.error||"Search failed");
   const rows=payload.results||[];
   if(!rows.length){results.innerHTML='<article class="panel"><strong>কোনো প্রকাশিত ফলাফল পাওয়া যায়নি।</strong><p class="muted">অন্য বানান বা কীওয়ার্ড দিয়ে আবার চেষ্টা করুন।</p></article>';return}
-  summary.textContent=rows.length+"টি প্রকাশিত ফলাফল · "+district+" জেলা";results.replaceChildren();
+  summary.textContent=rows.length+"টি প্রকাশিত ফলাফল"+(district?" · "+district+" জেলা":" · সারা দেশ");results.replaceChildren();
   for(const item of rows){
    const name=item.display_bn||item.display_en||"অ্যাম্বুলেন্স সেবা",phone=item.emergency_phone_number||item.details?.phone_number||item.phone_number||"",coverage=item.emergency_coverage_area||item.details?.coverage_area||item.summary?.location||district,notes=item.emergency_notes_bn||item.details?.operating_notes_bn||"";
    const card=document.createElement("article");card.className="result";
