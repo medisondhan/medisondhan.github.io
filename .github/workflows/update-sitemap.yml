@@ -7,6 +7,7 @@ on:
     paths:
       - ".github/workflows/update-sitemap.yml"
       - "scripts/prerender-records.mjs"
+      - "scripts/technical-seo-audit.py"
   workflow_dispatch:
   schedule:
     - cron: "17 2 * * *"
@@ -43,3 +44,15 @@ jobs:
           fi
           git commit -m "Prerender verified MediSondhan records and refresh sitemap"
           git push
+
+      - name: Audit every live sitemap URL (HTTP, redirects and canonical)
+        run: python3 scripts/technical-seo-audit.py
+
+      - name: Upload technical SEO audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: medisondhan-technical-seo-audit
+          path: technical-seo-audit.json
+          if-no-files-found: ignore
+          retention-days: 14
