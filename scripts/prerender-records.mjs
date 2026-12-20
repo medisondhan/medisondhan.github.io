@@ -103,20 +103,37 @@ function brandIndexHtml(brand, brandHref = '') {
   return html;
 }
 
+function brandSlug(brand) {
+  const name = [brand.brand_name_en || brand.brand_name_bn || "medicine", brand.strength, brand.dosage_form].filter(Boolean).join(" ");
+  const base = name.normalize("NFKD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,64).replace(/-+$/g,"") || "medicine-product";
+  const id = String(brand.id || "product").toLowerCase().replace(/[^a-z0-9]+/g,"");
+  return base + "--" + (id.slice(-8) || "product");
+}
+
 function render(type, id, record) {
   const name = record.generic_name_en || record.name_en || record.name_bn || record.generic_name_bn || titleFor[type];
   const canonical = SITE + "/records/" + type + "/" + encodeURIComponent(id) + "/";
-  const description = (name + " — verified healthcare information on MediSondhan.").slice(0, 155);
+  const brands = type === "medicine" ? (record.verified_brands || []) : [];
+  const description = type === "medicine"
+    ? (name + " generic medicine: uses, safety information and " + brands.length + " verified brand/product listings in Bangladesh on MediSondhan.").slice(0,155)
+    : (name + " — verified healthcare information on MediSondhan.").slice(0,155);
   const schemaType = { medicine:"Drug", doctor:"Physician", facility:"MedicalOrganization", diagnostic_test:"MedicalTest" }[type];
   const entity = { "@type":schemaType, name, identifier:id };
   if (type === "medicine") {
+    entity.nonProprietaryName = name;
     if (record.generic_name_en) entity.activeIngredient = record.generic_name_en;
     if (record.dosage_form) entity.dosageForm = record.dosage_form;
+    entity.url = canonical;
+    entity.hasVariant = brands.map(brand => ({
+      "@type":"Product",
+      name:[brand.brand_name_en || brand.brand_name_bn, brand.strength, brand.dosage_form].filter(Boolean).join(" "),
+      url:SITE + "/records/medicine/" + encodeURIComponent(id) + "/brands/" + encodeURIComponent(brandSlug(brand)) + "/"
+    }));
   }
   if (type === "doctor" && record.degrees_en) entity.hasCredential = record.degrees_en;
   if (type === "facility" && record.address_en) entity.address = record.address_en;
   if (type === "diagnostic_test" && record.description_en) entity.description = record.description_en;
-  const graph = { "@context":"https://schema.org", "@type":"WebPage", name:name + " | " + titleFor[type] + " | MediSondhan", description, url:canonical };
+  const graph = { "@context":"https://schema.org", "@type":"WebPage", name:name + " | " + titleFor[type] + " | MediSondhan", description, url:canonical, mainEntity:entity };
   // Do not emit Drug as Product structured data: Google requires offers, review, or aggregateRating for Product rich results. MediSondhan does not fabricate these values.
   let body = "";
   if (type === "medicine") {
@@ -125,7 +142,7 @@ function render(type, id, record) {
     body += field("General Information", record.general_information_en);
     body += field("Warnings", record.warnings_en);
     const brands = record.verified_brands || [];
-    body += '<h2>Verified Brands (' + brands.length + ')</h2><p>Open an individual brand page to view its complete product information and all 13 clinical sections.</p>' + brands.map(brand => brandIndexHtml(brand, brand.id ? SITE + "/records/medicine/" + encodeURIComponent(id) + "/brands/" + encodeURIComponent(String(brand.id)) + "/" : '')).join("");
+    body += '<h2>Verified Brands (' + brands.length + ')</h2><p>Open an individual brand page to view its complete product information and all 13 clinical sections.</p>' + brands.map(brand => brandIndexHtml(brand, brand.id ? SITE + "/records/medicine/" + encodeURIComponent(id) + "/brands/" + encodeURIComponent(brandSlug(brand)) + "/" : '')).join("");
     body = '<p class="notice">Do not use this medicine without the advice of a registered physician.</p>' + body;
   } else {
     if (type === "doctor") {
@@ -170,17 +187,22 @@ function render(type, id, record) {
 function renderBrandPage(genericId, generic, brand, brandId) {
   const genericName = generic.generic_name_en || generic.generic_name_bn || "Medicine";
   const brandName = brand.brand_name_en || brand.brand_name_bn || genericName;
-  const title = brandName + (brand.strength ? " " + brand.strength : "") + " | " + genericName + " | MediSondhan";
-  const canonical = SITE + "/records/medicine/" + encodeURIComponent(genericId) + "/brands/" + encodeURIComponent(brandId) + "/";
-  const description = (brandName + " — " + (brand.strength || "") + " " + (brand.dosage_form || "medicine") + ", " + genericName + " on MediSondhan.").replace(/\s+/g," ").trim().slice(0,155);
-  // Keep this as WebPage structured data. A Drug/Product rich-result item without offers, review, or aggregateRating is invalid in Google Search Console.
-  const graph = {
-    "@context":"https://schema.org",
-    "@type":"WebPage",
-    name:title,
-    description,
-    url:canonical
-  };
+  const title = [brandName, brand.strength, brand.dosage_form, genericName, "MediSondhan"].filter(Boolean).join(" | ");
+  const canonical = SITE + "/records/medicine/" + encodeURIComponent(genericId) + "/brands/" + encodeURIComponent(brandSlug(brand)) + "/";
+  const priceMin = brand.price_min_amount != null ? Number(brand.price_min_amount) : (brand.price_amount != null ? Number(brand.price_amount) : null);
+  const priceMax = brand.price_max_amount != null ? Number(brand.price_max_amount) : priceMin;
+  const priceText = priceMin != null ? " Listed price " + (priceMax != null && priceMax !== priceMin ? "৳" + priceMin + "–৳" + priceMax : "৳" + priceMin) + "." : "";
+  const description = (brandName + (brand.strength ? " " + brand.strength : "") + " " + (brand.dosage_form || "medicine") + " contains " + genericName + "." + priceText + " Product information on MediSondhan.").replace(/\s+/g," ").trim().slice(0,155);
+  const product = {"@type":"Product",name:[brandName,brand.strength,brand.dosage_form].filter(Boolean).join(" "),description,sku:brandId,brand:{"@type":"Brand",name:brandName},category:"Medicine",isVariantOf:{"@type":"Drug",name:genericName,url:SITE + "/records/medicine/" + encodeURIComponent(genericId) + "/"}};
+  if (brand.manufacturer_name_en || brand.manufacturer_name_bn) product.manufacturer = {"@type":"Organization",name:brand.manufacturer_name_en || brand.manufacturer_name_bn};
+  if (brand.strength) product.additionalProperty = [{"@type":"PropertyValue",name:"Strength",value:brand.strength}];
+  if (brand.dosage_form) (product.additionalProperty ||= []).push({"@type":"PropertyValue",name:"Dosage form",value:brand.dosage_form});
+  if (priceMin != null && Number.isFinite(priceMin) && (priceMax == null || Number.isFinite(priceMax))) {
+    product.offers = priceMax != null && priceMax !== priceMin
+      ? {"@type":"AggregateOffer","priceCurrency":"BDT","lowPrice":priceMin,"highPrice":priceMax}
+      : {"@type":"Offer","priceCurrency":"BDT","price":priceMin};
+  }
+  const graph = {"@context":"https://schema.org","@graph":[{"@type":"WebPage",name:title,description,url:canonical,mainEntity:product},product]};
   const body = '<p><a href="' + esc(SITE + "/records/medicine/" + encodeURIComponent(genericId) + "/") + '">View all verified brands of ' + esc(genericName) + '</a></p>' +
     '<p class="notice">Do not use this medicine without the advice of a registered physician.</p>' +
     brandHtml(brand);
@@ -232,10 +254,10 @@ for (let offset = 0; offset < urls.length; offset += 8) {
         const brandId = String(brand.id || "").trim();
         if (!brandId || seenBrandIds.has(brandId)) continue;
         seenBrandIds.add(brandId);
-        const brandRelative = path.join("records", "medicine", id, "brands", encodeURIComponent(brandId), "index.html");
+        const brandRelative = path.join("records", "medicine", id, "brands", encodeURIComponent(brandSlug(brand)), "index.html");
         await fs.mkdir(path.dirname(brandRelative), { recursive:true });
         await fs.writeFile(brandRelative, renderBrandPage(id, payload.record, brand, brandId), "utf8");
-        sitemapUrls.push(SITE + "/records/medicine/" + encodeURIComponent(id) + "/brands/" + encodeURIComponent(brandId) + "/");
+        sitemapUrls.push(SITE + "/records/medicine/" + encodeURIComponent(id) + "/brands/" + encodeURIComponent(brandSlug(brand)) + "/");
       }
     }
     completed++;
