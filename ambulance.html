@@ -46,6 +46,19 @@ const divisions=[
 const select=document.getElementById("district"),list=document.getElementById("districtList");
 for(const [division,items] of divisions){const group=document.createElement("optgroup");group.label=division;const heading=document.createElement("h3");heading.textContent=division;list.append(heading);const names=[];for(const item of items){const [en,bn]=item.split("|");const option=document.createElement("option");option.value=en;option.textContent=bn+" ("+en+")";group.append(option);names.push(bn+" ("+en+")")}const p=document.createElement("p");p.textContent=names.join(" · ");list.append(p);select.append(group)}
 const esc=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
-document.getElementById("searchForm").addEventListener("submit",event=>{event.preventDefault();const district=select.value,query=document.getElementById("query").value.trim();if(!district||!query)return;const target=new URL("ambulance-results.html",location.href);target.searchParams.set("district",district);target.searchParams.set("q",query);location.href=target.toString()});
+const searchForm=document.getElementById("searchForm");
+const searchStatus=document.getElementById("status");
+searchForm.addEventListener("submit",function(event){
+ event.preventDefault();
+ const district=select.value;
+ const query=document.getElementById("query").value.trim();
+ if(!district){searchStatus.textContent="অনুগ্রহ করে আগে জেলা নির্বাচন করুন।";select.focus();return;}
+ if(!query){searchStatus.textContent="অনুগ্রহ করে সেবার নাম বা কীওয়ার্ড লিখুন।";document.getElementById("query").focus();return;}
+ searchStatus.textContent="ফলাফল পেজ খোলা হচ্ছে…";
+ const target=new URL("ambulance-results.html",window.location.href);
+ target.searchParams.set("district",district);
+ target.searchParams.set("q",query);
+ window.location.assign(target.href);
+});
 </script>
 </body></html>
