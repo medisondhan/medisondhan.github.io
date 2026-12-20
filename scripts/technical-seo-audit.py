@@ -28,7 +28,7 @@ def get(url):
         except urllib.error.HTTPError as e:
             result = {"status": e.code, "final_url": e.geturl(),
                       "content_type": e.headers.get("Content-Type", ""), "body": ""}
-            if e.code not in (429, 500, 502, 503, 504) or attempt == 3:
+            if e.code not in (408, 429, 500, 502, 503, 504) or attempt == 3:
                 return result
         except Exception as e:
             result = {"status": 0, "final_url": url, "content_type": "", "body": "", "error": str(e)}
