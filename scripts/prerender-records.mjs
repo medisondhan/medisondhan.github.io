@@ -105,9 +105,9 @@ function brandIndexHtml(brand, brandHref = '') {
 
 function brandSlug(brand) {
   const name = [brand.brand_name_en || brand.brand_name_bn || "medicine", brand.strength, brand.dosage_form].filter(Boolean).join(" ");
-  const base = name.normalize("NFKD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,64).replace(/-+$/g,"") || "medicine-product";
+  const base = name.normalize("NFKD").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,64).replace(/-+$/g,"") || "medicine-product";
   const id = String(brand.id || "product").toLowerCase().replace(/[^a-z0-9]+/g,"");
-  return base + "--" + (id.slice(-8) || "product");
+  return base + "--" + (id || "product");
 }
 
 function render(type, id, record) {
@@ -124,11 +124,6 @@ function render(type, id, record) {
     if (record.generic_name_en) entity.activeIngredient = record.generic_name_en;
     if (record.dosage_form) entity.dosageForm = record.dosage_form;
     entity.url = canonical;
-    entity.hasVariant = brands.map(brand => ({
-      "@type":"Product",
-      name:[brand.brand_name_en || brand.brand_name_bn, brand.strength, brand.dosage_form].filter(Boolean).join(" "),
-      url:SITE + "/records/medicine/" + encodeURIComponent(id) + "/brands/" + encodeURIComponent(brandSlug(brand)) + "/"
-    }));
   }
   if (type === "doctor" && record.degrees_en) entity.hasCredential = record.degrees_en;
   if (type === "facility" && record.address_en) entity.address = record.address_en;
@@ -187,7 +182,7 @@ function render(type, id, record) {
 function renderBrandPage(genericId, generic, brand, brandId) {
   const genericName = generic.generic_name_en || generic.generic_name_bn || "Medicine";
   const brandName = brand.brand_name_en || brand.brand_name_bn || genericName;
-  const title = [brandName, brand.strength, brand.dosage_form, genericName, "MediSondhan"].filter(Boolean).join(" | ");
+  const title = [brandName, brand.strength, brand.dosage_form, brand.manufacturer_name_en || brand.manufacturer_name_bn, genericName, "MediSondhan"].filter(Boolean).join(" | ");
   const canonical = SITE + "/records/medicine/" + encodeURIComponent(genericId) + "/brands/" + encodeURIComponent(brandSlug(brand)) + "/";
   const priceMin = brand.price_min_amount != null ? Number(brand.price_min_amount) : (brand.price_amount != null ? Number(brand.price_amount) : null);
   const priceMax = brand.price_max_amount != null ? Number(brand.price_max_amount) : priceMin;
