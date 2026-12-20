@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>অ্যাম্বুলেন্স অনুসন্ধানের ফলাফল | MediSondhan</title>
+<meta name="description" content="জেলা অনুযায়ী অ্যাম্বুলেন্স সেবার প্রকাশিত যোগাযোগের তথ্য দেখুন।">
+<meta name="robots" content="noindex,follow">
+<link rel="canonical" href="https://medisondhan.github.io/ambulance-results.html">
+<style>
+:root{color-scheme:light;--ink:#17343b;--muted:#5b7075;--line:#dce8e8;--brand:#087f83;--soft:#eff8f7}*{box-sizing:border-box}body{margin:0;background:#f7faf9;color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans Bengali",sans-serif;line-height:1.65}.wrap{width:min(820px,calc(100% - 28px));margin:auto}.top{background:#fff;border-bottom:1px solid var(--line);padding:15px 0}.top a{color:var(--brand);font-weight:700;text-decoration:none}.hero{padding:26px 0 12px}.hero h1{font-size:clamp(25px,5vw,36px);margin:6px 0}.muted{color:var(--muted)}.panel,.result{background:#fff;border:1px solid var(--line);border-radius:15px;padding:18px;margin:14px 0;box-shadow:0 4px 18px #17343b08}.result h2{font-size:20px;margin:0 0 5px}.phone{display:inline-block;margin-top:8px;background:var(--soft);padding:8px 12px;border-radius:9px;color:#075f43;font-weight:700;text-decoration:none}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.back{display:inline-block;border-radius:10px;background:var(--soft);color:var(--brand);font-weight:700;padding:11px 16px;text-decoration:none}.warning{font-size:14px;color:#72551e;background:#fff8e8;border:1px solid #f1dfb5;border-radius:12px;padding:14px;margin:18px 0}footer{padding:24px 0;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><a href="ambulance.html">← অ্যাম্বুলেন্স অনুসন্ধানে ফিরে যান</a></div></header>
+<main class="wrap">
+<section class="hero"><div class="muted">MediSondhan · জরুরি যোগাযোগ</div><h1>অ্যাম্বুলেন্স অনুসন্ধানের ফলাফল</h1><p id="summary" class="muted">অনুসন্ধানের তথ্য লোড হচ্ছে…</p></section>
+<div class="actions"><a class="back" id="backLink" href="ambulance.html">← নতুন অনুসন্ধান</a></div>
+<section id="results" aria-live="polite"><article class="panel">ফলাফল খোঁজা হচ্ছে…</article></section>
+<section class="warning"><strong>জরুরি সতর্কতা:</strong> MediSondhan কেবল যোগাযোগের তথ্য প্রকাশ করে। ফোন করে সেবার প্রাপ্যতা, ভাড়া ও শর্ত নিশ্চিত করুন; যাচাই ছাড়া অগ্রিম অর্থ পাঠাবেন না। নম্বর সচল বা গাড়ি তাৎক্ষণিক পাওয়া যাবে—এ নিশ্চয়তা দেওয়া হচ্ছে না।</section>
+</main>
+<footer><div class="wrap">MediSondhan · A Product of SJP Technologies</div></footer>
+<script>
+const API="https://sjp-website-api.shahjalalpramanik-bpl.workers.dev";
+const params=new URLSearchParams(location.search),district=params.get("district")||"",query=params.get("q")||"অ্যাম্বুলেন্স";
+const summary=document.getElementById("summary"),results=document.getElementById("results");
+document.getElementById("backLink").href="ambulance.html?district="+encodeURIComponent(district);
+const esc=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+async function load(){
+ if(!district){summary.textContent="জেলা নির্বাচন করা হয়নি।";results.innerHTML='<article class="panel">অনুসন্ধান শুরু করতে অ্যাম্বুলেন্স অনুসন্ধান পৃষ্ঠায় ফিরে জেলা নির্বাচন করুন।</article>';return}
+ summary.textContent="জেলা: "+district+" · অনুসন্ধান: "+query;
+ try{
+  const url=new URL(API+"/health-platform/search");url.searchParams.set("q",query);url.searchParams.set("type","emergency_service");url.searchParams.set("district",district);url.searchParams.set("limit","30");
+  const response=await fetch(url,{cache:"no-store"}),payload=await response.json();
+  if(!response.ok||payload.ok!==true)throw new Error(payload.error||"Search failed");
+  const rows=payload.results||[];
+  if(!rows.length){results.innerHTML='<article class="panel"><strong>কোনো প্রকাশিত ফলাফল পাওয়া যায়নি।</strong><p class="muted">অন্য বানান বা কীওয়ার্ড দিয়ে আবার চেষ্টা করুন।</p></article>';return}
+  summary.textContent=rows.length+"টি প্রকাশিত ফলাফল · "+district+" জেলা";results.replaceChildren();
+  for(const item of rows){
+   const name=item.display_bn||item.display_en||"অ্যাম্বুলেন্স সেবা",phone=item.emergency_phone_number||item.details?.phone_number||item.phone_number||"",coverage=item.emergency_coverage_area||item.details?.coverage_area||item.summary?.location||district,notes=item.emergency_notes_bn||item.details?.operating_notes_bn||"";
+   const card=document.createElement("article");card.className="result";
+   card.innerHTML="<h2>"+esc(name)+"</h2><p>📍 "+esc(coverage)+"</p>"+(notes?"<p>"+esc(notes)+"</p>":"")+(phone?'<a class="phone" href="tel:'+esc(phone.replace(/[^+0-9]/g,""))+'">📞 '+esc(phone)+"</a>":'<p class="muted">প্রকাশিত ফোন নম্বর পাওয়া যায়নি।</p>');
+   results.append(card);
+  }
+ }catch(error){summary.textContent="অনুসন্ধান সম্পন্ন করা যায়নি";results.innerHTML='<article class="panel">সার্ভারে সংযোগ পাওয়া যায়নি। কিছুক্ষণ পর আবার চেষ্টা করুন।</article>';console.error(error)}
+}
+load();
+</script>
+</body></html>
