@@ -13,21 +13,29 @@ BASE = "https://medisondhan.github.io"
 SITEMAP = BASE + "/sitemap.xml"
 ROBOTS = BASE + "/robots.txt"
 TIMEOUT = 25
-WORKERS = 20
+WORKERS = 8
 UA = "MediSondhanTechnicalSEOAudit/1.0 (+https://medisondhan.github.io/)"
 
 def get(url):
     req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "text/html,application/xml,text/plain,*/*"})
-    try:
-        with urllib.request.urlopen(req, timeout=TIMEOUT) as response:
-            body = response.read(2_500_001)
-            return {"status": response.status, "final_url": response.geturl(),
-                    "content_type": response.headers.get("Content-Type", ""),
-                    "body": body.decode("utf-8", "replace")}
-    except urllib.error.HTTPError as e:
-        return {"status": e.code, "final_url": e.geturl(), "content_type": e.headers.get("Content-Type", ""), "body": ""}
-    except Exception as e:
-        return {"status": 0, "final_url": url, "content_type": "", "body": "", "error": str(e)}
+    for attempt in range(4):
+        try:
+            with urllib.request.urlopen(req, timeout=TIMEOUT) as response:
+                body = response.read(2_500_001)
+                return {"status": response.status, "final_url": response.geturl(),
+                        "content_type": response.headers.get("Content-Type", ""),
+                        "body": body.decode("utf-8", "replace")}
+        except urllib.error.HTTPError as e:
+            result = {"status": e.code, "final_url": e.geturl(),
+                      "content_type": e.headers.get("Content-Type", ""), "body": ""}
+            if e.code not in (429, 500, 502, 503, 504) or attempt == 3:
+                return result
+        except Exception as e:
+            result = {"status": 0, "final_url": url, "content_type": "", "body": "", "error": str(e)}
+            if attempt == 3:
+                return result
+        time.sleep(1.5 * (attempt + 1))
+    return result
 
 def norm(url):
     return url.strip().rstrip("/") if url.rstrip("/") != BASE else BASE
