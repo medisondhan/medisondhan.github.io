@@ -1,0 +1,62 @@
+name: MediSondhan Live Search Smoke Test
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/live-search-smoke.yml"
+      - "index.html"
+      - "ambulance.html"
+      - "ambulance-results.html"
+  workflow_dispatch:
+
+jobs:
+  live-search-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check production locality endpoints
+        run: |
+          node --input-type=module <<'NODE'
+          const base = "https://sjp-website-api.shahjalalpramanik-bpl.workers.dev";
+          async function checkLocalities(params, label) {
+            const url = new URL("/health-platform/locations", base);
+            for (const [key, value] of Object.entries(params)) url.searchParams.set(key, value);
+            const response = await fetch(url);
+            const data = await response.json();
+            if (!response.ok || data.ok !== true || !Array.isArray(data.localities)) {
+              throw new Error(label + " endpoint failed: HTTP " + response.status + " " + JSON.stringify(data));
+            }
+            if (data.localities.length === 0) {
+              throw new Error(label + " has no locality options in Chattogram; the selector would be unusable.");
+            }
+            for (const item of data.localities) {
+              if (!item.id || !item.name_bn || !item.name_en) {
+                throw new Error(label + " returned an incomplete locality option: " + JSON.stringify(item));
+              }
+            }
+            console.log(label + ": " + data.localities.length + " locality options returned.");
+          }
+          await checkLocalities({ type: "doctor", district: "Chattogram" }, "Doctor");
+          await checkLocalities({ type: "facility", facility_type: "diagnostic_center", district: "Chattogram" }, "Diagnostic centre");
+          NODE
+      - name: Check production search pagination contract
+        run: |
+          node --input-type=module <<'NODE'
+          const base = "https://sjp-website-api.shahjalalpramanik-bpl.workers.dev";
+          for (const [label, params] of [
+            ["Medicine", { q: "paracetamol", type: "medicine" }],
+            ["Ambulance", { q: "ambulance", type: "emergency_service", district: "Chattogram" }]
+          ]) {
+            const url = new URL("/health-platform/search", base);
+            for (const [key, value] of Object.entries({ ...params, limit: "2", offset: "0" })) url.searchParams.set(key, value);
+            const response = await fetch(url);
+            const data = await response.json();
+            if (!response.ok || data.ok !== true || !Array.isArray(data.results)) {
+              throw new Error(label + " search failed: HTTP " + response.status + " " + JSON.stringify(data));
+            }
+            if (!Number.isInteger(data.total) || !Number.isInteger(data.offset) || !Number.isInteger(data.limit) || typeof data.hasMore !== "boolean") {
+              throw new Error(label + " pagination metadata is incomplete: " + JSON.stringify(data));
+            }
+            console.log(label + ": search API and pagination metadata OK (total=" + data.total + ").");
+          }
+          NODE
