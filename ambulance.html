@@ -23,10 +23,10 @@
 <section class="panel" aria-labelledby="search-title"><h2 id="search-title">জেলা নির্বাচন করে খুঁজুন</h2>
 <div class="warning" role="note" aria-label="অ্যাম্বুলেন্স যোগাযোগ সতর্কতা" style="margin:0 0 14px"><strong>বিশেষ সতর্কতা:</strong> ফায়ার স্টেশন ও হাসপাতালের নম্বরগুলো জরুরি যোগাযোগ; সবগুলো সরাসরি অ্যাম্বুলেন্স বুকিং নম্বর নয়।</div>
 <form id="searchForm" action="ambulance-results.html" method="get"><div class="form">
-<div class="field"><label for="district">জেলা</label><select id="district" name="district" required><option value="">জেলা নির্বাচন করুন</option></select></div>
+<div class="field"><label for="division">বিভাগ</label><select id="division" required><option value="">বিভাগ নির্বাচন করুন</option></select></div><div class="field"><label for="district">জেলা</label><select id="district" name="district" required disabled><option value="">প্রথমে বিভাগ নির্বাচন করুন</option></select></div>
 <div class="field"><label for="query">সেবার নাম বা কীওয়ার্ড</label><input id="query" name="q" value="অ্যাম্বুলেন্স" minlength="1" maxlength="100" required></div>
 </div><div class="actions"><button type="submit">অ্যাম্বুলেন্স খুঁজুন</button><a class="subtle" href="/">মূল অনুসন্ধানে যান</a></div></form>
-<p class="hint">তথ্য না পেলে সেবার নামের বাংলা বা ইংরেজি বানান পরিবর্তন করে আবার চেষ্টা করুন।</p><p id="status" class="status" role="status" aria-live="polite">জেলা নির্বাচন করে অনুসন্ধান শুরু করুন।</p></section>
+<p class="hint">বিভাগ ও জেলা নির্বাচন করে সেবার নামের বাংলা বা ইংরেজি বানান দিয়ে অনুসন্ধান করুন।</p><p id="status" class="status" role="status" aria-live="polite">জেলা নির্বাচন করে অনুসন্ধান শুরু করুন।</p></section>
 
 <section class="warning"><strong>জরুরি সতর্কতা:</strong> MediSondhan কেবল জনসাধারণের সুবিধার্থে যোগাযোগের তথ্য প্রকাশ করে। অ্যাম্বুলেন্সের ভাড়া, প্রাপ্যতা, সেবার মান, যাতায়াত বা কোনো লেনদেনের সঙ্গে MediSondhan জড়িত নয়। সেবা নেওয়ার আগে সরাসরি সেবাদাতার সঙ্গে নম্বর, ভাড়া, শর্ত ও প্রাপ্যতা যাচাই করুন। যাচাই ছাড়া অগ্রিম অর্থ পাঠাবেন না। জীবন-ঝুঁকির জরুরি অবস্থায় স্থানীয় জরুরি সেবার সহায়তা নিন।</section>
 <section class="panel"><h2>বাংলাদেশের ৮ বিভাগ ও ৬৪ জেলা</h2><p class="hint">নিচের জেলা তালিকা অনুসন্ধানের ভৌগোলিক পরিসর বোঝায়; কোনো জেলায় অ্যাম্বুলেন্স রেকর্ড না থাকলে সেটিকে সেবা-প্রাপ্যতার নিশ্চয়তা হিসেবে ধরা যাবে না।</p><div id="districtList" class="districts"></div></section>
@@ -44,8 +44,9 @@ const divisions=[
 ["রংপুর বিভাগ",["Dinajpur|দিনাজপুর","Gaibandha|গাইবান্ধা","Kurigram|কুড়িগ্রাম","Lalmonirhat|লালমনিরহাট","Nilphamari|নীলফামারী","Panchagarh|পঞ্চগড়","Rangpur|রংপুর","Thakurgaon|ঠাকুরগাঁও"]],
 ["ময়মনসিংহ বিভাগ",["Jamalpur|জামালপুর","Mymensingh|ময়মনসিংহ","Netrokona|নেত্রকোনা","Sherpur|শেরপুর"]]
 ];
-const select=document.getElementById("district"),list=document.getElementById("districtList");
-for(const [division,items] of divisions){const group=document.createElement("optgroup");group.label=division;const heading=document.createElement("h3");heading.textContent=division;list.append(heading);const names=[];for(const item of items){const [en,bn]=item.split("|");const option=document.createElement("option");option.value=en;option.textContent=bn+" ("+en+")";group.append(option);names.push(bn+" ("+en+")")}const p=document.createElement("p");p.textContent=names.join(" · ");list.append(p);select.append(group)}
+const select=document.getElementById("district"),divisionSelect=document.getElementById("division"),list=document.getElementById("districtList");
+for(const [division,items] of divisions){const dopt=document.createElement("option");dopt.value=division;dopt.textContent=division;divisionSelect.append(dopt);const heading=document.createElement("h3");heading.textContent=division;list.append(heading);const names=[];for(const item of items){const [en,bn]=item.split("|");const option=document.createElement("option");option.value=en;option.textContent=bn+" ("+en+")";names.push(bn+" ("+en+")")}const p=document.createElement("p");p.textContent=names.join(" · ");list.append(p)}
+divisionSelect.addEventListener("change",()=>{select.replaceChildren();const first=document.createElement("option");first.value="";first.textContent="জেলা নির্বাচন করুন";select.append(first);const match=divisions.find(x=>x[0]===divisionSelect.value);if(match){for(const item of match[1]){const [en,bn]=item.split("|");const option=document.createElement("option");option.value=en;option.textContent=bn+" ("+en+")";select.append(option)}select.disabled=false}else select.disabled=true});
 const esc=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 // Native GET form submission navigates directly to ambulance-results.html.
 
