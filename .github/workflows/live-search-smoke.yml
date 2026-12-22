@@ -14,6 +14,29 @@ jobs:
   live-search-smoke:
     runs-on: ubuntu-latest
     steps:
+      - name: Check published GitHub Pages routes and location controls
+        run: |
+          node --input-type=module <<'NODE'
+          const pages = [
+            ["Homepage", "https://medisondhan.github.io/"],
+            ["Ambulance search", "https://medisondhan.github.io/ambulance.html"],
+            ["Ambulance results", "https://medisondhan.github.io/ambulance-results.html"]
+          ];
+          for (const [label, url] of pages) {
+            const response = await fetch(url, { redirect: "follow" });
+            const html = await response.text();
+            if (!response.ok || !html.includes("<html")) {
+              throw new Error(label + " page is not published: HTTP " + response.status);
+            }
+            if (label === "Homepage" && (!html.includes('id="searchDivision"') || !html.includes('id="searchLocality"'))) {
+              throw new Error("Published homepage is missing required Division → District → Locality controls.");
+            }
+            if (label === "Ambulance search" && (!html.includes('id="division"') || !html.includes('id="district"'))) {
+              throw new Error("Published ambulance page is missing Division → District controls.");
+            }
+            console.log(label + ": HTTP " + response.status + " and expected controls found.");
+          }
+          NODE
       - name: Check production locality endpoints
         run: |
           node --input-type=module <<'NODE'
