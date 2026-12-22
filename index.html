@@ -111,7 +111,7 @@
 .global-suggestion small{margin-top:3px;color:#667b88;font-size:12px;line-height:1.5}
 @media(max-width:650px){.global-search{margin:20px 0 4px;padding:12px}.global-search-row{flex-direction:column}.global-search-row button{padding:13px}}
 
-</style>
+.search-location{margin:12px 0}.location-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.location-grid label{display:block;font-weight:700;font-size:14px}.location-grid select{display:block;width:100%;margin-top:5px;padding:11px;border:1px solid #b9cecf;border-radius:10px;background:#fff;color:#17343b;font:inherit}.location-grid select:disabled{background:#f1f5f5;color:#829294}.load-more{display:block;margin:18px auto;padding:12px 24px;border:0;border-radius:10px;background:#087f83;color:#fff;font:inherit;font-weight:700;cursor:pointer}.load-more:disabled{opacity:.6}@media(max-width:640px){.location-grid{grid-template-columns:1fr}}</style>
 </head>
 <body>
 <style>
@@ -184,6 +184,14 @@
 <div class="home-action-grid" aria-label="তথ্য নিবন্ধন ও যোগ করুন"><a class="home-action-card doctor-action" href="/contribute.html?form=doctor"><strong>🩺 ডাক্তার নিবন্ধন</strong><span class="home-action-button">নিবন্ধন করুন →</span></a><a class="home-action-card medicine-action" href="/contribute.html?form=medicine"><strong>💊 ওষুধের তথ্য দিন</strong><span class="home-action-button">তথ্য যোগ করুন →</span></a></div>
 <div id="searchPanel" class="search-panel" hidden>
 <div class="search-heading"><div><span id="selectedIcon">🔎</span> <strong id="selectedTitle">অনুসন্ধান</strong><p id="selectedHelp" class="muted">নিচে লিখে খুঁজুন</p></div><button id="closeSearch" class="close-search" type="button" aria-label="Close search">✕</button></div>
+<div id="searchLocationWrap" class="search-location" hidden>
+<div class="location-grid">
+<label>বিভাগ<select id="searchDivision" required><option value="">বিভাগ নির্বাচন করুন</option></select></label>
+<label>জেলা<select id="searchDistrict" required disabled><option value="">প্রথমে বিভাগ নির্বাচন করুন</option></select></label>
+<label id="searchLocalityField">এলাকা/থানা (Locality)<select id="searchLocality" required disabled><option value="">প্রথমে জেলা নির্বাচন করুন</option></select></label>
+</div>
+<p class="muted hint">বিভাগ, জেলা ও Locality নির্বাচন বাধ্যতামূলক।</p>
+</div>
 <form id="searchForm" class="searchrow"><input id="query" type="search" minlength="2" maxlength="100" placeholder="নাম লিখুন" autocomplete="off" required><button type="submit">Search</button></form>
 <p class="muted hint">Search in English, Bengali or Banglish.</p>
 <div id="status" class="status" role="status" aria-live="polite">অনুসন্ধানের জন্য নাম লিখুন।</div><div id="results" class="results"></div>
@@ -261,10 +269,29 @@ document.addEventListener("click",event=>{if(!event.target.closest(".global-sear
 globalQuery.addEventListener("keydown",event=>{if(event.key==="Escape"){globalSuggestions.hidden=true;globalQuery.setAttribute("aria-expanded","false")}});
 
 let selectedType="";let selectedFacilityType="";
+let searchOffset=0,searchHasMore=false,loadingMore=false;
+const locationWrap=document.getElementById("searchLocationWrap"),divisionSelect=document.getElementById("searchDivision"),districtSelect=document.getElementById("searchDistrict"),localitySelect=document.getElementById("searchLocality");
+const divisionDistricts=[
+["ঢাকা বিভাগ",[["Dhaka","ঢাকা"],["Faridpur","ফরিদপুর"],["Gazipur","গাজীপুর"],["Gopalganj","গোপালগঞ্জ"],["Kishoreganj","কিশোরগঞ্জ"],["Madaripur","মাদারীপুর"],["Manikganj","মানিকগঞ্জ"],["Munshiganj","মুন্সীগঞ্জ"],["Narayanganj","নারায়ণগঞ্জ"],["Narsingdi","নরসিংদী"],["Rajbari","রাজবাড়ী"],["Shariatpur","শরীয়তপুর"],["Tangail","টাঙ্গাইল"]]],
+["চট্টগ্রাম বিভাগ",[["Bandarban","বান্দরবান"],["Brahmanbaria","ব্রাহ্মণবাড়িয়া"],["Chandpur","চাঁদপুর"],["Chattogram","চট্টগ্রাম"],["Cumilla","কুমিল্লা"],["Cox's Bazar","কক্সবাজার"],["Feni","ফেনী"],["Khagrachhari","খাগড়াছড়ি"],["Lakshmipur","লক্ষ্মীপুর"],["Noakhali","নোয়াখালী"],["Rangamati","রাঙামাটি"]]],
+["রাজশাহী বিভাগ",[["Bogura","বগুড়া"],["Joypurhat","জয়পুরহাট"],["Naogaon","নওগাঁ"],["Natore","নাটোর"],["Chapainawabganj","চাঁপাইনবাবগঞ্জ"],["Pabna","পাবনা"],["Rajshahi","রাজশাহী"],["Sirajganj","সিরাজগঞ্জ"]]],
+["খুলনা বিভাগ",[["Bagerhat","বাগেরহাট"],["Chuadanga","চুয়াডাঙ্গা"],["Jashore","যশোর"],["Jhenaidah","ঝিনাইদহ"],["Khulna","খুলনা"],["Kushtia","কুষ্টিয়া"],["Magura","মাগুরা"],["Meherpur","মেহেরপুর"],["Narail","নড়াইল"],["Satkhira","সাতক্ষীরা"]]],
+["বরিশাল বিভাগ",[["Barguna","বরগুনা"],["Barishal","বরিশাল"],["Bhola","ভোলা"],["Jhalokati","ঝালকাঠি"],["Patuakhali","পটুয়াখালী"],["Pirojpur","পিরোজপুর"]]],
+["সিলেট বিভাগ",[["Habiganj","হবিগঞ্জ"],["Moulvibazar","মৌলভীবাজার"],["Sunamganj","সুনামগঞ্জ"],["Sylhet","সিলেট"]]],
+["রংপুর বিভাগ",[["Dinajpur","দিনাজপুর"],["Gaibandha","গাইবান্ধা"],["Kurigram","কুড়িগ্রাম"],["Lalmonirhat","লালমনিরহাট"],["Nilphamari","নীলফামারী"],["Panchagarh","পঞ্চগড়"],["Rangpur","রংপুর"],["Thakurgaon","ঠাকুরগাঁও"]]],
+["ময়মনসিংহ বিভাগ",[["Jamalpur","জামালপুর"],["Mymensingh","ময়মনসিংহ"],["Netrokona","নেত্রকোনা"],["Sherpur","শেরপুর"]]]
+];
+for(const [division,items] of divisionDistricts){const opt=document.createElement("option");opt.value=division;opt.textContent=division;divisionSelect.append(opt)}
+function resetSelect(select,label){select.replaceChildren();const opt=document.createElement("option");opt.value="";opt.textContent=label;select.append(opt)}
+divisionSelect.addEventListener("change",()=>{resetSelect(districtSelect,"জেলা নির্বাচন করুন");resetSelect(localitySelect,"প্রথমে জেলা নির্বাচন করুন");localitySelect.disabled=true;const found=divisionDistricts.find(x=>x[0]===divisionSelect.value);if(found){found[1].forEach(([en,bn])=>{const o=document.createElement("option");o.value=en;o.textContent=bn;districtSelect.append(o)});districtSelect.disabled=false}else districtSelect.disabled=true;searchOffset=0});
+districtSelect.addEventListener("change",async()=>{resetSelect(localitySelect,"এলাকা/থানা নির্বাচন করুন");localitySelect.disabled=true;searchOffset=0;if(!districtSelect.value)return;const kind=selectedType==="doctor"?"doctor":"facility";const params=new URLSearchParams({type:kind,district:districtSelect.value});if(selectedFacilityType==="diagnostic_center")params.set("facility_type","diagnostic_center");try{const response=await fetch(API+"/health-platform/locations?"+params,{cache:"no-store"});const data=await response.json();if(!response.ok||!data.ok)throw new Error(data.error||"Locality list unavailable");(data.localities||[]).forEach(name=>{const o=document.createElement("option");o.value=name;o.textContent=name;localitySelect.append(o)});localitySelect.disabled=!data.localities?.length;if(!data.localities?.length)resetSelect(localitySelect,"এই জেলায় প্রকাশিত Locality পাওয়া যায়নি")}catch(error){resetSelect(localitySelect,"Locality লোড করা যায়নি");statusBox.textContent="এলাকার তালিকা পাওয়া যায়নি: "+error.message}});
+localitySelect.addEventListener("change",()=>{searchOffset=0});
+function updateLocationVisibility(){const enabled=["doctor"].includes(selectedType)||(selectedType==="facility"&&selectedFacilityType==="diagnostic_center");locationWrap.hidden=!enabled;divisionSelect.required=enabled;districtSelect.required=enabled;localitySelect.required=enabled;if(!enabled){divisionSelect.value="";resetSelect(districtSelect,"প্রথমে বিভাগ নির্বাচন করুন");resetSelect(localitySelect,"প্রথমে জেলা নির্বাচন করুন");districtSelect.disabled=true;localitySelect.disabled=true}}
+
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const labels={doctor:"ডাক্তার খুঁজুন",facility:"হাসপাতাল ও প্রতিষ্ঠান",diagnostic_test:"ডায়াগনস্টিক পরীক্ষা",medicine:"Search Medicines",health_article:"স্বাস্থ্যতথ্য",emergency_service:"জরুরি সেবা"};
 const labelsEn={doctor:"Doctors",facility:"Hospitals and facilities",diagnostic_test:"Diagnostic tests",medicine:"Medicines",health_article:"Health information",emergency_service:"Emergency services"};
-document.querySelectorAll("[data-type]").forEach(btn=>btn.addEventListener("click",()=>{selectedType=btn.dataset.type;selectedFacilityType=btn.dataset.facilityType||"";searchPanel.hidden=false;document.body.style.overflow="hidden";document.getElementById("selectedTitle").textContent=selectedType==="medicine"?"Search Medicines":(selectedFacilityType==="diagnostic_center"?"ডায়াগনস্টিক সেন্টার খুঁজুন":(labels[selectedType]||"অনুসন্ধান"));document.getElementById("selectedHelp").textContent=selectedType==="medicine"?"Search by medicine, generic, brand or manufacturer.":btn.dataset.placeholder;input.placeholder=selectedType==="medicine"?"Medicine, brand, generic or manufacturer":btn.dataset.placeholder;statusBox.textContent=selectedType==="medicine"?"Enter a medicine name, generic, brand or company.":"এখন "+(labels[selectedType]||"এই বিভাগে")+" অনুসন্ধান করুন।";resultsBox.replaceChildren();input.value="";searchPanel.scrollTop=0;input.focus()}));
+document.querySelectorAll("[data-type]").forEach(btn=>btn.addEventListener("click",()=>{selectedType=btn.dataset.type;selectedFacilityType=btn.dataset.facilityType||"";searchOffset=0;loadingMore=false;updateLocationVisibility();searchPanel.hidden=false;document.body.style.overflow="hidden";document.getElementById("selectedTitle").textContent=selectedType==="medicine"?"Search Medicines":(selectedFacilityType==="diagnostic_center"?"ডায়াগনস্টিক সেন্টার খুঁজুন":(labels[selectedType]||"অনুসন্ধান"));document.getElementById("selectedHelp").textContent=selectedType==="medicine"?"Search by medicine, generic, brand or manufacturer.":btn.dataset.placeholder;input.placeholder=selectedType==="medicine"?"Medicine, brand, generic or manufacturer":btn.dataset.placeholder;statusBox.textContent=selectedType==="medicine"?"Enter a medicine name, generic, brand or company.":"এখন "+(labels[selectedType]||"এই বিভাগে")+" অনুসন্ধান করুন।";resultsBox.replaceChildren();input.value="";searchPanel.scrollTop=0;input.focus()}));
 document.getElementById("closeSearch").addEventListener("click",()=>{searchPanel.hidden=true;document.body.style.overflow="";resultsBox.replaceChildren()});
 function detailValue(label,value){return '<p><strong>'+esc(label)+' :</strong> '+(value!==null&&value!==undefined&&String(value).trim()?esc(value):'<span class="unavailable">তথ্য পাওয়া যায়নি</span>')+'</p>'}
 function renderDetails(item){
@@ -612,8 +639,11 @@ async function openDetailPage(item,title){
 function closeDetailPage(){detailPage.hidden=true;detailPage.replaceChildren();topHeader.hidden=false;directory.hidden=false;quickSection.hidden=false;safetyNotice.hidden=false;footer.hidden=false;document.body.style.overflow="";window.scrollTo({top:directory.offsetTop,behavior:"smooth"})}
 form.addEventListener("submit",async e=>{
  e.preventDefault();const q=input.value.trim();if(q.length<2)return;
+ const appendPage=loadingMore;loadingMore=false;
+ if(["doctor"].includes(selectedType)||(selectedType==="facility"&&selectedFacilityType==="diagnostic_center")){if(!divisionSelect.value||!districtSelect.value||!localitySelect.value){statusBox.textContent="অনুসন্ধানের আগে বিভাগ, জেলা ও এলাকা/থানা নির্বাচন করুন।";return}}
+ if(!appendPage)searchOffset=0;
  if(selectedType==="emergency_service"){window.location.href="ambulance-results.html?q="+encodeURIComponent(q);return;}
- statusBox.textContent=selectedType==="medicine"?"Searching medicines…":"অনুসন্ধান করা হচ্ছে…";resultsBox.replaceChildren();
+ statusBox.textContent=selectedType==="medicine"?"Searching medicines…":(appendPage?"আরও ফলাফল লোড হচ্ছে…":"অনুসন্ধান করা হচ্ছে…");if(!appendPage)resultsBox.replaceChildren();
  try{
   // Search using the original query plus common Bengali/Banglish equivalents.
   const aliases=[
@@ -624,9 +654,10 @@ form.addEventListener("submit",async e=>{
    [/\bcetirizine\b/gi,"সিটিরিজিন"],[/\bmetformin\b/gi,"মেটফরমিন"],[/\bibuprofen\b/gi,"আইবুপ্রোফেন"]
   ];
   const aliasQuery=aliases.reduce((v,[pattern,word])=>v.replace(pattern,word),q);
+  let pageMeta={total:0,hasMore:false,count:0};
   const searchTerm=async term=>{
-   const params=new URLSearchParams({q:term,limit:"100"});if(selectedType)params.set("type",selectedType);if(selectedFacilityType)params.set("facility_type",selectedFacilityType);
-   const res=await fetch(API+"/health-platform/search?"+params,{cache:"no-store"});const data=await res.json();
+   const params=new URLSearchParams({q:term,limit:"100",offset:String(searchOffset)});if(selectedType)params.set("type",selectedType);if(selectedFacilityType)params.set("facility_type",selectedFacilityType);if(locationWrap.hidden===false){params.set("district",districtSelect.value);params.set("locality",localitySelect.value)}
+   const res=await fetch(API+"/health-platform/search?"+params,{cache:"no-store"});const data=await res.json();pageMeta={total:Number(data.total||0),hasMore:Boolean(data.hasMore),count:Number(data.count||0)};
    if(!res.ok||data.ok!==true)throw new Error((data.error||"Search failed")+" (HTTP "+res.status+")");
    return data.results||[];
   };
@@ -636,7 +667,7 @@ form.addEventListener("submit",async e=>{
   let results=await searchTerm(q);
   if(!results.length&&aliasQuery!==q)results=await searchTerm(aliasQuery);
   if(!results.length&&selectedType==="medicine"&&/নাপা/.test(q))results=await searchTerm("Napa");
-  if(!results.length){statusBox.textContent="এই অনুসন্ধানে কোনো তথ্য পাওয়া যায়নি। বানান পরিবর্তন করে আবার চেষ্টা করুন।";return}
+  if(!results.length){statusBox.textContent="এই অনুসন্ধানে কোনো তথ্য পাওয়া যায়নি। বানান পরিবর্তন করে আবার চেষ্টা করুন।";if(appendPage){searchHasMore=false}return}
   let displayResults=results;
   if(selectedType==="medicine"){
    const normalizeMedicineText=value=>String(value??"").toLocaleLowerCase().normalize("NFC").replace(/য়/g,"য়").replace(/[^\p{L}\p{N}]+/gu," ").trim();
@@ -681,6 +712,7 @@ form.addEventListener("submit",async e=>{
   }else{
    if(selectedType==="emergency_service"){statusBox.innerHTML=results.length+"টি ফলাফল পাওয়া গেছে।<br><strong>⚠️ সতর্কতা:</strong> MediSondhan কেবল জনসাধারণের সুবিধার্থে অ্যাম্বুলেন্স সেবার যোগাযোগের তথ্য সংগ্রহ ও প্রকাশ করে। অ্যাম্বুলেন্সের ভাড়া, সেবার মান, প্রাপ্যতা, যাতায়াত বা সংশ্লিষ্ট কোনো চুক্তি/লেনদেনের সঙ্গে MediSondhan জড়িত নয় এবং এ বিষয়ে কোনো দায় গ্রহণ করে না। সেবা নেওয়ার আগে সরাসরি সেবাদাতার সঙ্গে ভাড়া, শর্ত ও প্রাপ্যতা যাচাই করুন। কোনো ধরনের অগ্রিম অর্থ বা লেনদেনের আগে সতর্ক থাকুন; নিজ দায়িত্বে নিশ্চিত না হয়ে অর্থ পাঠাবেন না।"}else{statusBox.textContent=results.length+"টি ফলাফল পাওয়া গেছে।"}
   }
+  if(selectedType!=="medicine"){searchHasMore=pageMeta.hasMore;searchOffset+=pageMeta.count;statusBox.textContent=(pageMeta.total||displayResults.length)+"টি ফলাফল পাওয়া গেছে। "+searchOffset+"টি দেখানো হচ্ছে।"} 
   for(const item of displayResults){
    const card=document.createElement("article");card.className="result";
    const summary=item.summary||{};
@@ -692,7 +724,9 @@ form.addEventListener("submit",async e=>{
    const doctorPhoto=item.entity_type==="doctor"?(item.details?.profile_image||item.summary?.profile_image||""):"";const photoHtml=doctorPhoto&&(doctorPhoto.startsWith("data:image/")||/^https:/i.test(doctorPhoto))?'<img class="doctor-result-photo" src="'+esc(doctorPhoto)+'" alt="'+esc(item.display_bn||title||"ডাক্তারের ছবি")+'" loading="lazy">':"";card.innerHTML='<span class="tag">'+esc(item.selectedBrand?"Verified brand":(item.entity_type==="facility"&&selectedFacilityType==="diagnostic_center"?"Diagnostic centre":(labelsEn[item.entity_type]||"Information")))+'</span>'+photoHtml+'<h3>'+(expandable?'<button type="button" class="result-name" aria-expanded="false">'+esc(title)+'</button>':esc(title))+'</h3>'+medicineMeta+(emergencyArea?'<div class="meta">📍 '+esc(emergencyArea)+'</div>':"")+emergencyContact;
    if(expandable){const nameButton=card.querySelector(".result-name");nameButton.addEventListener("click",()=>openDetailPage(item,title))}
    resultsBox.append(card);
-  } }catch(err){statusBox.textContent=selectedType==="medicine"?"Search service error: "+err.message:(err instanceof TypeError?"সংযোগ/CORS সমস্যা: "+err.message:"সার্ভার ত্রুটি: "+err.message);console.error("MediSondhan search failure:",err)}
+  }
+  if(searchHasMore){const more=document.createElement("button");more.type="button";more.className="load-more";more.textContent="আরও ফলাফল দেখুন";more.addEventListener("click",()=>{more.remove();loadingMore=true;form.requestSubmit()});resultsBox.append(more)}
+ }catch(err){statusBox.textContent=selectedType==="medicine"?"Search service error: "+err.message:(err instanceof TypeError?"সংযোগ/CORS সমস্যা: "+err.message:"সার্ভার ত্রুটি: "+err.message);console.error("MediSondhan search failure:",err)}
 });
 </script>
 <script>
