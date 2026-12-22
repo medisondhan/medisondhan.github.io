@@ -712,7 +712,7 @@ form.addEventListener("submit",async e=>{
   }else{
    if(selectedType==="emergency_service"){statusBox.innerHTML=results.length+"টি ফলাফল পাওয়া গেছে।<br><strong>⚠️ সতর্কতা:</strong> MediSondhan কেবল জনসাধারণের সুবিধার্থে অ্যাম্বুলেন্স সেবার যোগাযোগের তথ্য সংগ্রহ ও প্রকাশ করে। অ্যাম্বুলেন্সের ভাড়া, সেবার মান, প্রাপ্যতা, যাতায়াত বা সংশ্লিষ্ট কোনো চুক্তি/লেনদেনের সঙ্গে MediSondhan জড়িত নয় এবং এ বিষয়ে কোনো দায় গ্রহণ করে না। সেবা নেওয়ার আগে সরাসরি সেবাদাতার সঙ্গে ভাড়া, শর্ত ও প্রাপ্যতা যাচাই করুন। কোনো ধরনের অগ্রিম অর্থ বা লেনদেনের আগে সতর্ক থাকুন; নিজ দায়িত্বে নিশ্চিত না হয়ে অর্থ পাঠাবেন না।"}else{statusBox.textContent=results.length+"টি ফলাফল পাওয়া গেছে।"}
   }
-  if(selectedType!=="medicine"){searchHasMore=pageMeta.hasMore;searchOffset+=pageMeta.count;statusBox.textContent=(pageMeta.total||displayResults.length)+"টি ফলাফল পাওয়া গেছে। "+searchOffset+"টি দেখানো হচ্ছে।"} 
+  searchHasMore=pageMeta.hasMore;searchOffset+=pageMeta.count;if(selectedType!=="medicine")statusBox.textContent=(pageMeta.total||displayResults.length)+"টি ফলাফল পাওয়া গেছে। "+searchOffset+"টি দেখানো হচ্ছে।" 
   for(const item of displayResults){
    const card=document.createElement("article");card.className="result";
    const summary=item.summary||{};
