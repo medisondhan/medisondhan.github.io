@@ -55,6 +55,7 @@ class MainActivity : AppCompatActivity() {
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        configurePushNotifications()
         AppUpdateChecker.check(this, "medisondhan")
         window.statusBarColor = TEAL
         window.navigationBarColor = DARK
@@ -331,6 +332,17 @@ class MainActivity : AppCompatActivity() {
     private fun rounded(color: Int, radiusDp: Int) = GradientDrawable().apply {
         setColor(color)
         cornerRadius = dp(radiusDp).toFloat()
+    }
+
+    private fun configurePushNotifications() {
+        val topic = "app_" + packageName.replace('.', '_')
+        com.google.firebase.messaging.FirebaseMessaging.getInstance().subscribeToTopic(topic)
+        if (android.os.Build.VERSION.SDK_INT >= 33 &&
+            !packageName.contains(".tv.") &&
+            checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED
+        ) {
+            requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 9001)
+        }
     }
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
