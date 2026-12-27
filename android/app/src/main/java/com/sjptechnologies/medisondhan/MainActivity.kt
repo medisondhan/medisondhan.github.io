@@ -55,6 +55,7 @@ class MainActivity : AppCompatActivity() {
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        AppUpdateChecker.check(this, "medisondhan")
         window.statusBarColor = TEAL
         window.navigationBarColor = DARK
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
