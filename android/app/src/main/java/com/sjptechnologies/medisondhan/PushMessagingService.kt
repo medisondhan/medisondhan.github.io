@@ -20,7 +20,7 @@ class PushMessagingService : FirebaseMessagingService() {
         super.onMessageReceived(message)
         val title = message.notification?.title
             ?: message.data["title"]
-            ?: getString(R.string.app_name)
+            ?: packageName
         val body = message.notification?.body
             ?: message.data["body"]
             ?: return
