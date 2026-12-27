@@ -57,7 +57,7 @@ class PushMessagingService : FirebaseMessagingService() {
             android.app.Notification.Builder(this)
         }
         val notification = builder
-            .setSmallIcon(R.mipmap.ic_launcher)
+            .setSmallIcon(packageManager.getApplicationInfo(packageName, 0).icon)
             .setContentTitle(title)
             .setContentText(body)
             .setStyle(android.app.Notification.BigTextStyle().bigText(body))
