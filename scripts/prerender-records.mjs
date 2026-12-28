@@ -286,3 +286,5 @@ const xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.s
   sitemapUrls.map(value => "  <url><loc>" + xmlEscape(value) + "</loc></url>").join("\n") + "\n</urlset>\n";
 await fs.writeFile("sitemap.xml", xml, "utf8");
 console.log("Sitemap complete: " + sitemapUrls.length + " URLs; verified records: " + completed + "; source counts: " + JSON.stringify(source.counts));
+
+// Sitemap refresh trigger: include the latest verified production records and doctor profiles.
