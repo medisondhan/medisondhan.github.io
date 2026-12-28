@@ -31,12 +31,12 @@ async function load(append=false){
  if(!append){offset=0;results.replaceChildren()}loading=true;
  summary.textContent=(district?"জেলা: "+district+" · ":"সারা দেশে · ")+"অনুসন্ধান: "+query;
  try{
-  const url=new URL(API+"/health-platform/search");url.searchParams.set("q",query);url.searchParams.set("type","emergency_service");if(district)url.searchParams.set("district",district);url.searchParams.set("limit","100");url.searchParams.set("offset",String(offset));
+  const url=new URL(API+"/health-platform/search");url.searchParams.set("q",query);url.searchParams.set("type","emergency_service");if(district)url.searchParams.set("district",district);url.searchParams.set("limit","100");url.searchParams.set("offset",String(offset));url.searchParams.set("include_total","0");
   const response=await fetch(url,{cache:"no-store"}),payload=await response.json();
   if(!response.ok||payload.ok!==true)throw new Error(payload.error||"Search failed");
-  const rows=payload.results||[];total=Number(payload.total||0);
+  const rows=payload.results||[];total=Number(payload.total??(offset+rows.length));
   if(!rows.length){results.innerHTML='<article class="panel"><strong>কোনো প্রকাশিত ফলাফল পাওয়া যায়নি।</strong><p class="muted">অন্য বানান বা কীওয়ার্ড দিয়ে আবার চেষ্টা করুন।</p></article>';return}
-  summary.textContent=total+"টি প্রকাশিত ফলাফল"+(district?" · "+district+" জেলা":" · সারা দেশ")+" · "+Math.min(offset+rows.length,total)+"টি দেখানো হচ্ছে";
+  summary.textContent=(payload.total==null?"এ পর্যন্ত "+(offset+rows.length)+"টি ফলাফল":"মোট "+total+"টি প্রকাশিত ফলাফল")+" "+(district?"· "+district+" জেলা":"· সারা দেশ")+" · "+(offset+rows.length)+"টি দেখানো হচ্ছে";
   for(const item of rows){
    const name=item.display_bn||item.display_en||"অ্যাম্বুলেন্স সেবা",phone=item.emergency_phone_number||item.details?.phone_number||item.phone_number||"",coverage=item.emergency_coverage_area||item.details?.coverage_area||item.summary?.location||district,notes=item.emergency_notes_bn||item.details?.operating_notes_bn||"";
    const card=document.createElement("article");card.className="result";
