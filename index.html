@@ -696,7 +696,7 @@ form.addEventListener("submit",async e=>{
   const aliasQuery=aliases.reduce((v,[pattern,word])=>v.replace(pattern,word),q);
   let pageMeta={total:0,hasMore:false,count:0};
   const searchTerm=async term=>{
-   const params=new URLSearchParams({q:term,limit:"100",offset:String(searchOffset)});if(selectedType)params.set("type",selectedType);if(selectedFacilityType)params.set("facility_type",selectedFacilityType);if(locationWrap.hidden===false){params.set("district",districtSelect.value);params.set("locality",localitySelect.value)}
+   const params=new URLSearchParams({q:term,limit:"100",offset:String(searchOffset),include_total:"0"});if(selectedType)params.set("type",selectedType);if(selectedFacilityType)params.set("facility_type",selectedFacilityType);if(locationWrap.hidden===false){params.set("district",districtSelect.value);params.set("locality",localitySelect.value)}
    const res=await fetch(API+"/health-platform/search?"+params,{cache:"no-store"});const data=await res.json();pageMeta={total:Number(data.total||0),hasMore:Boolean(data.hasMore),count:Number(data.count||0)};
    if(!res.ok||data.ok!==true)throw new Error((data.error||"Search failed")+" (HTTP "+res.status+")");
    return data.results||[];
