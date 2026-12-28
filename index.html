@@ -282,7 +282,7 @@ function showGlobalSuggestions(rows,q){
 async function fetchGlobalResults(q){
  if(globalSearchAbort)globalSearchAbort.abort();
  globalSearchAbort=new AbortController();
- const url=new URL(API+"/health-platform/search");url.searchParams.set("q",q);url.searchParams.set("limit","20");
+ const url=new URL(API+"/health-platform/search");url.searchParams.set("q",q);url.searchParams.set("limit","20");url.searchParams.set("include_total","0");
  const response=await fetch(url,{cache:"no-store",signal:globalSearchAbort.signal});
  const payload=await response.json();
  if(!response.ok||payload.ok!==true)throw new Error(payload.error||"Search failed");
@@ -492,7 +492,7 @@ async function enhanceCategoryDetail(item,title){
   results.textContent="Searching…";
   try{
    const batches=await Promise.all(config.types.map(async searchType=>{
-    const url=new URL(API+"/health-platform/search");url.searchParams.set("type",searchType);url.searchParams.set("q",q);url.searchParams.set("limit","12");
+    const url=new URL(API+"/health-platform/search");url.searchParams.set("type",searchType);url.searchParams.set("q",q);url.searchParams.set("limit","12");url.searchParams.set("include_total","0");
     const response=await fetch(url,{cache:"no-store"});const payload=await response.json();
     if(!response.ok||payload.ok!==true)throw new Error(payload.error||"Search failed");
     return payload.results||[];
@@ -621,7 +621,7 @@ async function openDetailPage(item,title){
   const targetForm=norm(target?.dosage_form||current.summary?.dosage_form);
   const targetManufacturer=norm(target?.manufacturer_name_en);
   try{
-   const url=new URL(API+"/health-platform/search");url.searchParams.set("type","medicine");url.searchParams.set("q",query);url.searchParams.set("limit","50");
+   const url=new URL(API+"/health-platform/search");url.searchParams.set("type","medicine");url.searchParams.set("q",query);url.searchParams.set("limit","50");url.searchParams.set("include_total","0");
    const response=await fetch(url,{cache:"no-store"});const payload=await response.json();
    if(!response.ok||payload.ok!==true)throw new Error(payload.error||"Alternative search failed");
    const parents=[...(payload.results||[])];
